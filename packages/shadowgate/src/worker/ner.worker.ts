@@ -1,0 +1,4 @@
+/**
+ * NER Worker Stub
+ */
+export {};

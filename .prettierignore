@@ -1,0 +1,9 @@
+dist
+node_modules
+*.log
+collector.jsonl
+coverage
+.turbo
+.cache
+playwright-report
+test-results

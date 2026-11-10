@@ -1,0 +1,33 @@
+{
+  "name": "shadowgate-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "pnpm --filter ./packages/* run build",
+    "typecheck": "tsc --build",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "bench:smoke": "node ./bench/shadowbench/smoke.js",
+    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm e2e && pnpm bench:smoke"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.10.1",
+    "@eslint/js": "9.20.0",
+    "@playwright/test": "1.50.1",
+    "@types/node": "22.13.4",
+    "eslint": "9.20.1",
+    "fast-check": "3.23.2",
+    "happy-dom": "16.8.1",
+    "prettier": "3.5.1",
+    "tsx": "4.19.2",
+    "typescript": "5.7.3",
+    "typescript-eslint": "8.24.0",
+    "vitest": "3.0.5",
+    "zod": "3.24.2"
+  },
+  "packageManager": "pnpm@9.15.4+sha512.b2dc20e2fc72b3e18848459b37359a32064663e5627a51e4c74b2c29dd8e8e0491483c3abb40789cfd578bf362fb6ba8261b05f0387d76792ed6e23ea3b1b6a0"
+}
