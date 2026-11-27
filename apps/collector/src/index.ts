@@ -1,7 +1,9 @@
 import express, { type Request, type Response } from 'express';
 import cors from 'cors';
+import http from 'node:http';
 import { appendFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { WebSocketServer } from 'ws';
 
 export interface CollectorRecord {
   ts: number;
@@ -20,6 +22,35 @@ export const records: CollectorRecord[] = [];
 // Ensure collector.jsonl exists
 if (!existsSync(JSONL_PATH)) {
   writeFileSync(JSONL_PATH, '', 'utf-8');
+}
+
+export function attachWebSocketServer(server: http.Server): WebSocketServer {
+  const wss = new WebSocketServer({ server });
+
+  wss.on('connection', (socket, req) => {
+    socket.on('message', (message) => {
+      const rawBody = typeof message === 'string' ? message : message.toString('utf-8');
+      const record: CollectorRecord = {
+        ts: Date.now(),
+        method: 'WS',
+        path: req.url || '/ws',
+        query: {},
+        headers: req.headers as Record<string, any>,
+        rawBody,
+      };
+
+      records.push(record);
+      try {
+        appendFileSync(JSONL_PATH, JSON.stringify(record) + '\n', 'utf-8');
+      } catch {
+        // ignore in tests
+      }
+
+      socket.send('ack');
+    });
+  });
+
+  return wss;
 }
 
 export function createCollectorApp(): express.Express {
@@ -108,7 +139,9 @@ export function createCollectorApp(): express.Express {
 // Start server if executed directly
 if (import.meta.url === `file:///${process.argv[1]?.replace(/\\/g, '/')}`) {
   const app = createCollectorApp();
-  app.listen(PORT, '0.0.0.0', () => {
+  const server = http.createServer(app);
+  attachWebSocketServer(server);
+  server.listen(PORT, '0.0.0.0', () => {
     console.log(`[ShadowGate Collector] Listening on http://localhost:${PORT}`);
   });
 }

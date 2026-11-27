@@ -1,10 +1,73 @@
 /**
  * WebSocket Interceptor Module
  */
+import { recordInterception, type ChannelWrapper, globalChannelRegistry } from './registry.js';
+import { parseOutgoingPayload, sanitizeDestination } from '../payload/parse.js';
+
+let originalWebSocketSend: typeof WebSocket.prototype.send | null = null;
+let isWrapped = false;
+
 export function interceptWebSocket(): void {
-  // Phase 1 skeleton
+  const wsGlobal = typeof WebSocket !== 'undefined' ? WebSocket : (typeof window !== 'undefined' ? (window as any).WebSocket : undefined);
+  if (!wsGlobal || !wsGlobal.prototype) return;
+  if (isWrapped) return;
+
+  originalWebSocketSend = wsGlobal.prototype.send;
+
+  wsGlobal.prototype.send = function (this: WebSocket, data: any) {
+    const start = performance.now();
+    const destination = this.url || '';
+    const cleanDestination = sanitizeDestination(destination);
+
+    let bytes = 0;
+    let inspectable: 'yes' | 'partial' | 'no' = 'yes';
+
+    if (typeof data === 'string') {
+      bytes = data.length;
+      const parsed = parseOutgoingPayload(data, destination);
+      inspectable = parsed.inspectable;
+    } else if (data instanceof ArrayBuffer || ArrayBuffer.isView(data)) {
+      bytes = data.byteLength;
+      inspectable = 'no'; // Binary frames are uninspectable
+    } else if (typeof Blob !== 'undefined' && data instanceof Blob) {
+      bytes = data.size;
+      inspectable = 'no'; // Binary frames are uninspectable
+    } else {
+      inspectable = 'no';
+    }
+
+    const overhead = Math.max(0, performance.now() - start);
+
+    recordInterception({
+      channel: 'websocket',
+      destination: cleanDestination,
+      bytesBefore: bytes,
+      bytesAfter: bytes,
+      overheadMs: overhead,
+      inspectable,
+    });
+
+    return originalWebSocketSend!.call(this, data);
+  };
+
+  isWrapped = true;
 }
 
 export function restoreWebSocket(): void {
-  // Phase 1 skeleton
+  const wsGlobal = typeof WebSocket !== 'undefined' ? WebSocket : (typeof window !== 'undefined' ? (window as any).WebSocket : undefined);
+  if (!wsGlobal || !wsGlobal.prototype) return;
+  if (originalWebSocketSend) {
+    wsGlobal.prototype.send = originalWebSocketSend;
+    originalWebSocketSend = null;
+  }
+  isWrapped = false;
 }
+
+export const websocketWrapper: ChannelWrapper = {
+  channel: 'websocket',
+  install: interceptWebSocket,
+  uninstall: restoreWebSocket,
+  isInstalled: () => isWrapped,
+};
+
+globalChannelRegistry.register(websocketWrapper);

@@ -4,14 +4,16 @@ import {
   type EgressEvent,
   type ReceiptSummary,
   validateConfig,
+  createEgressEvent,
 } from './schema.js';
 import { PolicyEngine } from './policy/engine.js';
-import { interceptFetch, restoreFetch } from './intercept/fetch.js';
-import { interceptBeacon, restoreBeacon } from './intercept/beacon.js';
-import { interceptXHR, restoreXHR } from './intercept/xhr.js';
-import { interceptImage, restoreImage } from './intercept/image.js';
-import { interceptWebSocket, restoreWebSocket } from './intercept/websocket.js';
-import { interceptForm, restoreForm } from './intercept/form.js';
+import { globalChannelRegistry, setInterceptionHandler } from './intercept/registry.js';
+import './intercept/fetch.js';
+import './intercept/beacon.js';
+import './intercept/xhr.js';
+import './intercept/image.js';
+import './intercept/websocket.js';
+import './intercept/form.js';
 import { TaintStore } from './taint/store.js';
 import { AuditLedger } from './ledger/ledger.js';
 import { generateReceipt } from './ledger/receipt.js';
@@ -22,6 +24,7 @@ export { PolicyEngine } from './policy/engine.js';
 export { AuditLedger } from './ledger/ledger.js';
 export { generateReceipt } from './ledger/receipt.js';
 export { TaintStore } from './taint/store.js';
+export { globalChannelRegistry, setInterceptionHandler } from './intercept/registry.js';
 
 class ShadowGateInstance {
   private config: ShadowGateConfig | null = null;
@@ -48,13 +51,55 @@ class ShadowGateInstance {
       }
     }
 
-    // Intercept native channels
-    interceptFetch();
-    interceptBeacon();
-    interceptXHR();
-    interceptImage();
-    interceptWebSocket();
-    interceptForm();
+    // Set up central interception handler for audit ledger
+    setInterceptionHandler((event) => {
+      if (!this.enabled) return;
+
+      const origin =
+        typeof window !== 'undefined' && window.location?.origin
+          ? window.location.origin
+          : '';
+
+      const isFirstParty =
+        this.config?.firstPartyOrigins.some((fpo) => {
+          try {
+            return event.destination.startsWith(fpo);
+          } catch {
+            return false;
+          }
+        }) ?? false;
+
+      const action = isFirstParty
+        ? 'allow'
+        : this.config?.mode === 'monitor'
+          ? 'log_only'
+          : 'allow';
+      const reason = isFirstParty
+        ? 'first_party'
+        : this.config?.mode === 'monitor'
+          ? 'monitor_mode'
+          : 'rule_match';
+
+      const egressEvent = createEgressEvent({
+        channel: event.channel,
+        destination: event.destination,
+        origin,
+        findings: [],
+        action,
+        reason,
+        bytesBefore: event.bytesBefore,
+        bytesAfter: event.bytesAfter,
+        overheadMs: event.overheadMs,
+        inspectable: event.inspectable,
+      });
+
+      this.auditLedger.record(egressEvent);
+    });
+
+    // Duplicate-init protection: only install if not already installed
+    if (!this.initialized) {
+      globalChannelRegistry.installAll();
+    }
 
     if (this.config.panel) {
       this.panel.mount();
@@ -104,12 +149,8 @@ class ShadowGateInstance {
   }
 
   public destroy(): void {
-    restoreFetch();
-    restoreBeacon();
-    restoreXHR();
-    restoreImage();
-    restoreWebSocket();
-    restoreForm();
+    setInterceptionHandler(null);
+    globalChannelRegistry.uninstallAll();
 
     this.taintStore.clear();
     this.auditLedger.clear();

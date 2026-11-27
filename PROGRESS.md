@@ -59,6 +59,26 @@ The following are prohibited by the working rules and threat model:
 
 ---
 
+## Phase 2 Execution Plan (Interception Core)
+1. [x] Author failing unit, property, and E2E tests across all 6 egress channels (`fetch`, `xhr`, `beacon`, `image`, `websocket`, `form`).
+2. [x] Implement `packages/shadowgate/src/payload/parse.ts` (scannable segments, location labels, nested JSON/arrays, URLSearchParams, FormData, Blobs, ArrayBuffers, malformed JSON fallback, bounded execution).
+3. [x] Implement central channel registry (`src/intercept/registry.ts`) supporting uniform installation, duplicate-init protection, rollback on failure, and complete teardown.
+4. [x] Implement channel interceptors:
+   - `fetch.ts`: preserves Request object, cloning for unconsumed body inspection, abort signals, headers, and thrown errors.
+   - `xhr.ts`: wraps open, setRequestHeader, send; preserves responseType, events, this binding, thrown errors.
+   - `beacon.ts`: preserves native boolean return; handles Blobs asynchronously for ledger without blocking synchronous sendBeacon.
+   - `image.ts`: wraps `HTMLImageElement.prototype.src` descriptor, `setAttribute('src')`, and `new Image()`; prevents recursive double-interception.
+   - `websocket.ts`: wraps `WebSocket.prototype.send`; inspects text/JSON frames; marks binary frames uninspectable.
+   - `form.ts`: wraps `HTMLFormElement.prototype.submit` and document submit events; parses form values into location paths.
+5. [x] Connect `AuditLedger` and `ShadowGateInstance` in monitor mode: query values stripped from destination, byte-identical accounting (`bytesBefore === bytesAfter`), zero secret retention.
+6. [x] Attach WebSocketServer to mock collector on port 4400 and configure CareNow demo harness for full E2E interception verification.
+7. [x] Verify fast-check property test proving monitor mode preserves exact byte identity for arbitrary JSON bodies.
+8. [x] Verify zero-logging property with canary secret token.
+9. [x] Update `docs/COVERAGE.md` with status `observed` for all 6 channels, test links, unsupported transports, and redirect behavior.
+10. [x] Run `pnpm verify` clean exit 0 across typecheck, lint, test, e2e, and smoke benchmark.
+
+---
+
 ## CI / Verification Output Log
 
 ```text

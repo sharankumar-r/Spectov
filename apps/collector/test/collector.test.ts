@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import http from 'node:http';
-import { createCollectorApp } from '../src/index.js';
+import { createCollectorApp, attachWebSocketServer } from '../src/index.js';
+import WebSocket from 'ws';
 
 describe('Mock Collector Server', () => {
   let server: http.Server;
@@ -10,6 +11,7 @@ describe('Mock Collector Server', () => {
   beforeAll(async () => {
     const app = createCollectorApp();
     server = http.createServer(app);
+    attachWebSocketServer(server);
     await new Promise<void>((resolve) => {
       server.listen(0, '127.0.0.1', () => resolve());
     });
@@ -65,5 +67,25 @@ describe('Mock Collector Server', () => {
     expect(records[1].method).toBe('GET');
     expect(records[1].path).toBe('/pixel.gif');
     expect(records[1].query.campaign).toBe('winter2026');
+  });
+
+  it('records incoming WebSocket messages', async () => {
+    const ws = new WebSocket(`${baseUrl.replace('http', 'ws')}/ws`);
+    await new Promise<void>((resolve, reject) => {
+      ws.on('open', () => {
+        ws.send(JSON.stringify({ wsTest: true, count: 123 }));
+      });
+      ws.on('message', () => {
+        ws.close();
+        resolve();
+      });
+      ws.on('error', reject);
+    });
+
+    const check = await fetch(`${baseUrl}/__records`);
+    const records = await check.json();
+    const wsRecord = records.find((r: any) => r.method === 'WS');
+    expect(wsRecord).toBeDefined();
+    expect(wsRecord.rawBody).toBe(JSON.stringify({ wsTest: true, count: 123 }));
   });
 });
