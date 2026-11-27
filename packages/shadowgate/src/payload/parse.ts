@@ -286,6 +286,31 @@ function parseTextContent(
     }
   }
 
+  // Handle URL-encoded key-value bodies (e.g. "email=user%40example.com&status=active")
+  if (trimmed.includes('=') && !trimmed.includes('\n') && !trimmed.startsWith('<')) {
+    try {
+      const params = new URLSearchParams(trimmed);
+      let count = 0;
+      for (const [k, v] of params.entries()) {
+        count++;
+        segments.push({
+          location: `body.form.${k}`,
+          text: v,
+        });
+      }
+      if (count > 0) {
+        return {
+          text: processedText,
+          segments,
+          inspectable,
+          totalBytes,
+        };
+      }
+    } catch {
+      // Ignore URLSearchParams parsing failure and fall through
+    }
+  }
+
   segments.push({
     location: 'body.text',
     text: processedText,

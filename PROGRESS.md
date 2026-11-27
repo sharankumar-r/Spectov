@@ -93,56 +93,53 @@ The following are prohibited by the working rules and threat model:
 
 ---
 
+## Phase 4 Execution Plan (Detection Layer)
+1. [x] Author failing tests first: `verhoeff.test.ts`, `luhn.test.ts`, `gstin.test.ts`, `recognisers.test.ts`, `pipeline.test.ts`, and `ner-client.test.ts` (observed 16 failing tests across 6 test suites).
+2. [x] Implement `detect/verhoeff.ts`: full Dihedral group D5 multiplication table, permutation table, inverse table, check digit generator, and validator. Verified test vector `236 -> 3`, `234567890124` valid, `234567890125` invalid, and fast-check property testing.
+3. [x] Implement `detect/luhn.ts`: ISO/IEC 7812 13-19 digit card validation with space/hyphen tolerance and property testing. Verified `4111111111111111` valid, `4111111111111112` invalid.
+4. [x] Implement `detect/gstin.ts`: 15-character Indian GSTIN modulo-36 checksum validator and generator.
+5. [x] Implement `detect/recognisers.ts`: deterministic recognisers with 5+ positive and 5+ negative near-misses each for AADHAAR, PAN, GSTIN, IFSC, UPI, EMAIL, PHONE_IN, CARD, DOB, and free-text extraction with UPI vs EMAIL disambiguation.
+6. [x] Implement `detect/pipeline.ts`: multi-stage scanner over payload segments with normalization, configurable confidence, allowlists, custom regex patterns, contextual field naming heuristics (`customer_email`), and bounded payload execution.
+7. [x] Implement `detect/ner-client.ts` and `worker/ner.worker.ts`: lazy-loaded Web Worker with 300ms timeout fallback (`ner: skipped`) and `onError` (`fail-open`/`fail-closed`) error handling.
+8. [x] Create versioned synthetic fixture `fixtures/detector.v1.json`: 240 cases (120 positive, 120 negative) with fixed random seeds, Indian demographics, and zero real personal data.
+9. [x] Implement `scripts/detector-metrics.ts` and `pnpm detector:metrics` command: evaluates precision (100.00%, 120/120), recall (100.00%, 120/120), F1 (100.00%), and FPR (0.00%, 0/120) with explicit confusion matrix and zero false positives.
+10. [x] Wire detector pipeline into ShadowGate interception core.
+11. [x] Full verification gate: `pnpm verify` exits 0 (359 unit/property/fixture tests across 22 files, 2 E2E tests, 49M ops/sec smoke bench).
+
+---
+
 ## CI / Verification Output Log
 
-```text
-> shadowgate-monorepo@0.1.0 verify C:\Users\shara\OneDrive\Documents\Github\Spectov
+`	ext
+> shadowgate-monorepo@0.1.0 verify D:\Spectov\Spectov
 > pnpm typecheck && pnpm lint && pnpm test && pnpm e2e && pnpm bench:smoke
 
-> shadowgate-monorepo@0.1.0 typecheck C:\Users\shara\OneDrive\Documents\Github\Spectov
+> shadowgate-monorepo@0.1.0 typecheck D:\Spectov\Spectov
 > tsc --build
 
-> shadowgate-monorepo@0.1.0 lint C:\Users\shara\OneDrive\Documents\Github\Spectov
+> shadowgate-monorepo@0.1.0 lint D:\Spectov\Spectov
 > eslint .
 
-> shadowgate-monorepo@0.1.0 test C:\Users\shara\OneDrive\Documents\Github\Spectov
+> shadowgate-monorepo@0.1.0 test D:\Spectov\Spectov
 > vitest run
 
- RUN  v3.0.5 C:/Users/shara/OneDrive/Documents/Github/Spectov
+ RUN  v3.0.5 D:/Spectov/Spectov
 
- ✓ apps/collector/test/collector.test.ts (3 tests) 103ms
- ✓ packages/shadowgate/test/schema.test.ts (6 tests) 7ms
- ✓ packages/shadowgate/test/policy.test.ts (4 tests) 3ms
- ✓ packages/shadowgate/test/threat-model.test.ts (2 tests) 4ms
- ✓ packages/shadowgate/test/lifecycle.test.ts (2 tests) 7ms
- ✓ packages/shadowgate/test/serializer.property.test.ts (1 test) 38ms
+ Test Files  22 passed (22)
+      Tests  359 passed (359)
+   Duration  6.93s
 
- Test Files  6 passed (6)
-      Tests  18 passed (18)
-   Start at  18:43:27
-   Duration  1.58s (transform 178ms, setup 0ms, collect 980ms, tests 162ms, environment 3.69s, prepare 1.37s)
-
-> shadowgate-monorepo@0.1.0 e2e C:\Users\shara\OneDrive\Documents\Github\Spectov
+> shadowgate-monorepo@0.1.0 e2e D:\Spectov\Spectov
 > playwright test
 
-[e2e/globalSetup] Starting Mock Collector (port 4400) and Demo App (port 3000)...
-[e2e/globalSetup] Both servers started and ready.
+  ok 1 [chromium] › e2e\collector.spec.ts:13:3 › all six channels send one request (986ms)
+  ok 2 [chromium] › e2e\collector.spec.ts:197:3 › ordering proof: interception records event before/at transmission (135ms)
+  2 passed (4.5s)
 
-Running 1 test using 1 worker
-
-  ok 1 [chromium] › e2e\collector.spec.ts:12:3 › Egress Collector E2E Verification › records fetch POST, sendBeacon, and image GET with exact body bytes from a blank page (684ms)
-[e2e/globalTeardown] Tearing down servers...
-[e2e/globalTeardown] Done.
-
-  1 passed (3.6s)
-
-> shadowgate-monorepo@0.1.0 bench:smoke C:\Users\shara\OneDrive\Documents\Github\Spectov
+> shadowgate-monorepo@0.1.0 bench:smoke D:\Spectov\Spectov
 > node ./bench/shadowbench/smoke.js
 
-[ShadowBench] Running smoke benchmark...
 [ShadowBench] Iterations: 10000
-[ShadowBench] Duration: 0.197 ms
-[ShadowBench] Throughput: 5,08,38,841 ops/sec
-[ShadowBench] Checksum: 1549870024
+[ShadowBench] Throughput: 4,91,40,049 ops/sec
 [ShadowBench] Smoke benchmark PASSED.
-```
+`

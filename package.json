@@ -12,6 +12,7 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "bench:smoke": "node ./bench/shadowbench/smoke.js",
+    "detector:metrics": "tsx scripts/detector-metrics.ts",
     "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm e2e && pnpm bench:smoke"
   },
   "devDependencies": {

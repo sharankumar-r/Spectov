@@ -1,0 +1,2410 @@
+{
+  "version": "detector.v1",
+  "generatedAt": "2026-11-27T09:47:42.595Z",
+  "description": "Synthetic labelled test fixture for ShadowGate detector evaluation (zero real personal data)",
+  "totalCases": 240,
+  "positiveCount": 120,
+  "negativeCount": 120,
+  "cases": [
+    {
+      "id": "pos-email-1",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1001,
+      "payload": "{\"user\":{\"profile\":{\"email\":\"divya.singh1@example.com\"}}}",
+      "payloadType": "json",
+      "expectedType": "EMAIL",
+      "description": "Synthetic email in json format"
+    },
+    {
+      "id": "pos-email-2",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1002,
+      "payload": "email=neha.gupta2%40example.com&status=active",
+      "payloadType": "url-encoded",
+      "expectedType": "EMAIL",
+      "description": "Synthetic email in url-encoded format"
+    },
+    {
+      "id": "pos-email-3",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1003,
+      "payload": "------WebKitFormBoundary\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\nrohan.joshi3@example.com\r\n------WebKitFormBoundary--",
+      "payloadType": "form-data",
+      "expectedType": "EMAIL",
+      "description": "Synthetic email in form-data format"
+    },
+    {
+      "id": "pos-email-4",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1004,
+      "payload": "Please contact customer service at rohan.patel4@example.com for support.",
+      "payloadType": "text",
+      "expectedType": "EMAIL",
+      "description": "Synthetic email in text format"
+    },
+    {
+      "id": "pos-email-5",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1005,
+      "payload": "{\"user\":{\"profile\":{\"email\":\"sanjay.singh5@example.com\"}}}",
+      "payloadType": "json",
+      "expectedType": "EMAIL",
+      "description": "Synthetic email in json format"
+    },
+    {
+      "id": "pos-email-6",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1006,
+      "payload": "email=ananya.mehta6%40example.com&status=active",
+      "payloadType": "url-encoded",
+      "expectedType": "EMAIL",
+      "description": "Synthetic email in url-encoded format"
+    },
+    {
+      "id": "pos-email-7",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1007,
+      "payload": "------WebKitFormBoundary\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\nrahul.das7@example.com\r\n------WebKitFormBoundary--",
+      "payloadType": "form-data",
+      "expectedType": "EMAIL",
+      "description": "Synthetic email in form-data format"
+    },
+    {
+      "id": "pos-email-8",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1008,
+      "payload": "Please contact customer service at neha.reddy8@example.com for support.",
+      "payloadType": "text",
+      "expectedType": "EMAIL",
+      "description": "Synthetic email in text format"
+    },
+    {
+      "id": "pos-email-9",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1009,
+      "payload": "{\"user\":{\"profile\":{\"email\":\"priya.joshi9@example.com\"}}}",
+      "payloadType": "json",
+      "expectedType": "EMAIL",
+      "description": "Synthetic email in json format"
+    },
+    {
+      "id": "pos-email-10",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1010,
+      "payload": "email=rohan.nair10%40example.com&status=active",
+      "payloadType": "url-encoded",
+      "expectedType": "EMAIL",
+      "description": "Synthetic email in url-encoded format"
+    },
+    {
+      "id": "pos-email-11",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1011,
+      "payload": "------WebKitFormBoundary\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\ndivya.patel11@example.com\r\n------WebKitFormBoundary--",
+      "payloadType": "form-data",
+      "expectedType": "EMAIL",
+      "description": "Synthetic email in form-data format"
+    },
+    {
+      "id": "pos-email-12",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1012,
+      "payload": "Please contact customer service at ananya.rao12@example.com for support.",
+      "payloadType": "text",
+      "expectedType": "EMAIL",
+      "description": "Synthetic email in text format"
+    },
+    {
+      "id": "pos-email-13",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1013,
+      "payload": "{\"user\":{\"profile\":{\"email\":\"arjun.verma13@example.com\"}}}",
+      "payloadType": "json",
+      "expectedType": "EMAIL",
+      "description": "Synthetic email in json format"
+    },
+    {
+      "id": "pos-email-14",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1014,
+      "payload": "email=amit.verma14%40example.com&status=active",
+      "payloadType": "url-encoded",
+      "expectedType": "EMAIL",
+      "description": "Synthetic email in url-encoded format"
+    },
+    {
+      "id": "pos-email-15",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1015,
+      "payload": "------WebKitFormBoundary\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\npriya.das15@example.com\r\n------WebKitFormBoundary--",
+      "payloadType": "form-data",
+      "expectedType": "EMAIL",
+      "description": "Synthetic email in form-data format"
+    },
+    {
+      "id": "pos-email-16",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1016,
+      "payload": "Please contact customer service at vikram.iyer16@example.com for support.",
+      "payloadType": "text",
+      "expectedType": "EMAIL",
+      "description": "Synthetic email in text format"
+    },
+    {
+      "id": "pos-email-17",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1017,
+      "payload": "{\"user\":{\"profile\":{\"email\":\"pooja.gupta17@example.com\"}}}",
+      "payloadType": "json",
+      "expectedType": "EMAIL",
+      "description": "Synthetic email in json format"
+    },
+    {
+      "id": "pos-email-18",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1018,
+      "payload": "email=amit.gupta18%40example.com&status=active",
+      "payloadType": "url-encoded",
+      "expectedType": "EMAIL",
+      "description": "Synthetic email in url-encoded format"
+    },
+    {
+      "id": "pos-email-19",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1019,
+      "payload": "------WebKitFormBoundary\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\nananya.reddy19@example.com\r\n------WebKitFormBoundary--",
+      "payloadType": "form-data",
+      "expectedType": "EMAIL",
+      "description": "Synthetic email in form-data format"
+    },
+    {
+      "id": "pos-email-20",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1020,
+      "payload": "Please contact customer service at sanjay.rao20@example.com for support.",
+      "payloadType": "text",
+      "expectedType": "EMAIL",
+      "description": "Synthetic email in text format"
+    },
+    {
+      "id": "pos-phone-1",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1021,
+      "payload": "{\"account\":{\"mobile\":\"+91 9880025416\"}}",
+      "payloadType": "json",
+      "expectedType": "PHONE_IN",
+      "description": "Synthetic Indian mobile phone with prefix \"+91 \""
+    },
+    {
+      "id": "pos-phone-2",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1022,
+      "payload": "phone=9869103411&country=IN",
+      "payloadType": "url-encoded",
+      "expectedType": "PHONE_IN",
+      "description": "Synthetic Indian mobile phone with prefix \"\""
+    },
+    {
+      "id": "pos-phone-3",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1023,
+      "payload": "Dispatch notification sent to phone 919813106260 on delivery.",
+      "payloadType": "text",
+      "expectedType": "PHONE_IN",
+      "description": "Synthetic Indian mobile phone with prefix \"91\""
+    },
+    {
+      "id": "pos-phone-4",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1024,
+      "payload": "{\"account\":{\"mobile\":\"09855259807\"}}",
+      "payloadType": "json",
+      "expectedType": "PHONE_IN",
+      "description": "Synthetic Indian mobile phone with prefix \"0\""
+    },
+    {
+      "id": "pos-phone-5",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1025,
+      "payload": "phone=9830658175&country=IN",
+      "payloadType": "url-encoded",
+      "expectedType": "PHONE_IN",
+      "description": "Synthetic Indian mobile phone with prefix \"\""
+    },
+    {
+      "id": "pos-phone-6",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1026,
+      "payload": "Dispatch notification sent to phone 919855591179 on delivery.",
+      "payloadType": "text",
+      "expectedType": "PHONE_IN",
+      "description": "Synthetic Indian mobile phone with prefix \"91\""
+    },
+    {
+      "id": "pos-phone-7",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1027,
+      "payload": "{\"account\":{\"mobile\":\"919883076111\"}}",
+      "payloadType": "json",
+      "expectedType": "PHONE_IN",
+      "description": "Synthetic Indian mobile phone with prefix \"91\""
+    },
+    {
+      "id": "pos-phone-8",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1028,
+      "payload": "phone=09882397860&country=IN",
+      "payloadType": "url-encoded",
+      "expectedType": "PHONE_IN",
+      "description": "Synthetic Indian mobile phone with prefix \"0\""
+    },
+    {
+      "id": "pos-phone-9",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1029,
+      "payload": "Dispatch notification sent to phone 919820275774 on delivery.",
+      "payloadType": "text",
+      "expectedType": "PHONE_IN",
+      "description": "Synthetic Indian mobile phone with prefix \"91\""
+    },
+    {
+      "id": "pos-phone-10",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1030,
+      "payload": "{\"account\":{\"mobile\":\"9859918239\"}}",
+      "payloadType": "json",
+      "expectedType": "PHONE_IN",
+      "description": "Synthetic Indian mobile phone with prefix \"\""
+    },
+    {
+      "id": "pos-phone-11",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1031,
+      "payload": "phone=%2B91-9834821683&country=IN",
+      "payloadType": "url-encoded",
+      "expectedType": "PHONE_IN",
+      "description": "Synthetic Indian mobile phone with prefix \"+91-\""
+    },
+    {
+      "id": "pos-phone-12",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1032,
+      "payload": "Dispatch notification sent to phone +91-9874844507 on delivery.",
+      "payloadType": "text",
+      "expectedType": "PHONE_IN",
+      "description": "Synthetic Indian mobile phone with prefix \"+91-\""
+    },
+    {
+      "id": "pos-phone-13",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1033,
+      "payload": "{\"account\":{\"mobile\":\"919885963422\"}}",
+      "payloadType": "json",
+      "expectedType": "PHONE_IN",
+      "description": "Synthetic Indian mobile phone with prefix \"91\""
+    },
+    {
+      "id": "pos-phone-14",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1034,
+      "payload": "phone=09830324737&country=IN",
+      "payloadType": "url-encoded",
+      "expectedType": "PHONE_IN",
+      "description": "Synthetic Indian mobile phone with prefix \"0\""
+    },
+    {
+      "id": "pos-phone-15",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1035,
+      "payload": "Dispatch notification sent to phone 09832861351 on delivery.",
+      "payloadType": "text",
+      "expectedType": "PHONE_IN",
+      "description": "Synthetic Indian mobile phone with prefix \"0\""
+    },
+    {
+      "id": "pos-phone-16",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1036,
+      "payload": "{\"account\":{\"mobile\":\"919882982532\"}}",
+      "payloadType": "json",
+      "expectedType": "PHONE_IN",
+      "description": "Synthetic Indian mobile phone with prefix \"91\""
+    },
+    {
+      "id": "pos-phone-17",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1037,
+      "payload": "phone=9867783013&country=IN",
+      "payloadType": "url-encoded",
+      "expectedType": "PHONE_IN",
+      "description": "Synthetic Indian mobile phone with prefix \"\""
+    },
+    {
+      "id": "pos-phone-18",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1038,
+      "payload": "Dispatch notification sent to phone +91 9824985513 on delivery.",
+      "payloadType": "text",
+      "expectedType": "PHONE_IN",
+      "description": "Synthetic Indian mobile phone with prefix \"+91 \""
+    },
+    {
+      "id": "pos-phone-19",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1039,
+      "payload": "{\"account\":{\"mobile\":\"+91 9872551503\"}}",
+      "payloadType": "json",
+      "expectedType": "PHONE_IN",
+      "description": "Synthetic Indian mobile phone with prefix \"+91 \""
+    },
+    {
+      "id": "pos-phone-20",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1040,
+      "payload": "phone=9825693869&country=IN",
+      "payloadType": "url-encoded",
+      "expectedType": "PHONE_IN",
+      "description": "Synthetic Indian mobile phone with prefix \"\""
+    },
+    {
+      "id": "pos-aadhaar-1",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1041,
+      "payload": "{\"identity\":{\"aadhaarNumber\":\"954027032788\"}}",
+      "payloadType": "json",
+      "expectedType": "AADHAAR",
+      "description": "Synthetic Verhoeff-valid Aadhaar formatted as \"954027032788\""
+    },
+    {
+      "id": "pos-aadhaar-2",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1042,
+      "payload": "{\"identity\":{\"aadhaarNumber\":\"9399 2025 3916\"}}",
+      "payloadType": "json",
+      "expectedType": "AADHAAR",
+      "description": "Synthetic Verhoeff-valid Aadhaar formatted as \"9399 2025 3916\""
+    },
+    {
+      "id": "pos-aadhaar-3",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1043,
+      "payload": "{\"identity\":{\"aadhaarNumber\":\"2569-0294-7999\"}}",
+      "payloadType": "json",
+      "expectedType": "AADHAAR",
+      "description": "Synthetic Verhoeff-valid Aadhaar formatted as \"2569-0294-7999\""
+    },
+    {
+      "id": "pos-aadhaar-4",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1044,
+      "payload": "{\"identity\":{\"aadhaarNumber\":\"372332247772\"}}",
+      "payloadType": "json",
+      "expectedType": "AADHAAR",
+      "description": "Synthetic Verhoeff-valid Aadhaar formatted as \"372332247772\""
+    },
+    {
+      "id": "pos-aadhaar-5",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1045,
+      "payload": "{\"identity\":{\"aadhaarNumber\":\"8445 9745 9602\"}}",
+      "payloadType": "json",
+      "expectedType": "AADHAAR",
+      "description": "Synthetic Verhoeff-valid Aadhaar formatted as \"8445 9745 9602\""
+    },
+    {
+      "id": "pos-aadhaar-6",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1046,
+      "payload": "{\"identity\":{\"aadhaarNumber\":\"7900-2865-1901\"}}",
+      "payloadType": "json",
+      "expectedType": "AADHAAR",
+      "description": "Synthetic Verhoeff-valid Aadhaar formatted as \"7900-2865-1901\""
+    },
+    {
+      "id": "pos-aadhaar-7",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1047,
+      "payload": "{\"identity\":{\"aadhaarNumber\":\"981522315062\"}}",
+      "payloadType": "json",
+      "expectedType": "AADHAAR",
+      "description": "Synthetic Verhoeff-valid Aadhaar formatted as \"981522315062\""
+    },
+    {
+      "id": "pos-aadhaar-8",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1048,
+      "payload": "{\"identity\":{\"aadhaarNumber\":\"6178 2086 0521\"}}",
+      "payloadType": "json",
+      "expectedType": "AADHAAR",
+      "description": "Synthetic Verhoeff-valid Aadhaar formatted as \"6178 2086 0521\""
+    },
+    {
+      "id": "pos-aadhaar-9",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1049,
+      "payload": "{\"identity\":{\"aadhaarNumber\":\"9925-0967-9600\"}}",
+      "payloadType": "json",
+      "expectedType": "AADHAAR",
+      "description": "Synthetic Verhoeff-valid Aadhaar formatted as \"9925-0967-9600\""
+    },
+    {
+      "id": "pos-aadhaar-10",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1050,
+      "payload": "{\"identity\":{\"aadhaarNumber\":\"893250561106\"}}",
+      "payloadType": "json",
+      "expectedType": "AADHAAR",
+      "description": "Synthetic Verhoeff-valid Aadhaar formatted as \"893250561106\""
+    },
+    {
+      "id": "pos-aadhaar-11",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1051,
+      "payload": "{\"identity\":{\"aadhaarNumber\":\"3276 7846 9284\"}}",
+      "payloadType": "json",
+      "expectedType": "AADHAAR",
+      "description": "Synthetic Verhoeff-valid Aadhaar formatted as \"3276 7846 9284\""
+    },
+    {
+      "id": "pos-aadhaar-12",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1052,
+      "payload": "{\"identity\":{\"aadhaarNumber\":\"6808-7501-2749\"}}",
+      "payloadType": "json",
+      "expectedType": "AADHAAR",
+      "description": "Synthetic Verhoeff-valid Aadhaar formatted as \"6808-7501-2749\""
+    },
+    {
+      "id": "pos-aadhaar-13",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1053,
+      "payload": "{\"identity\":{\"aadhaarNumber\":\"923521387040\"}}",
+      "payloadType": "json",
+      "expectedType": "AADHAAR",
+      "description": "Synthetic Verhoeff-valid Aadhaar formatted as \"923521387040\""
+    },
+    {
+      "id": "pos-aadhaar-14",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1054,
+      "payload": "{\"identity\":{\"aadhaarNumber\":\"6978 5115 2553\"}}",
+      "payloadType": "json",
+      "expectedType": "AADHAAR",
+      "description": "Synthetic Verhoeff-valid Aadhaar formatted as \"6978 5115 2553\""
+    },
+    {
+      "id": "pos-aadhaar-15",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1055,
+      "payload": "{\"identity\":{\"aadhaarNumber\":\"9834-9391-2025\"}}",
+      "payloadType": "json",
+      "expectedType": "AADHAAR",
+      "description": "Synthetic Verhoeff-valid Aadhaar formatted as \"9834-9391-2025\""
+    },
+    {
+      "id": "pos-pan-1",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1056,
+      "payload": "{\"tax\":{\"panNumber\":\"TQBVK4282U\"}}",
+      "payloadType": "json",
+      "expectedType": "PAN",
+      "description": "Synthetic uppercase PAN identifier TQBVK4282U"
+    },
+    {
+      "id": "pos-pan-2",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1057,
+      "payload": "Tax audit reference: GLGCW4421J",
+      "payloadType": "text",
+      "expectedType": "PAN",
+      "description": "Synthetic uppercase PAN identifier GLGCW4421J"
+    },
+    {
+      "id": "pos-pan-3",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1058,
+      "payload": "{\"tax\":{\"panNumber\":\"QBXRS2357P\"}}",
+      "payloadType": "json",
+      "expectedType": "PAN",
+      "description": "Synthetic uppercase PAN identifier QBXRS2357P"
+    },
+    {
+      "id": "pos-pan-4",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1059,
+      "payload": "Tax audit reference: CQKEZ5388V",
+      "payloadType": "text",
+      "expectedType": "PAN",
+      "description": "Synthetic uppercase PAN identifier CQKEZ5388V"
+    },
+    {
+      "id": "pos-pan-5",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1060,
+      "payload": "{\"tax\":{\"panNumber\":\"SKKDY7241T\"}}",
+      "payloadType": "json",
+      "expectedType": "PAN",
+      "description": "Synthetic uppercase PAN identifier SKKDY7241T"
+    },
+    {
+      "id": "pos-pan-6",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1061,
+      "payload": "Tax audit reference: LELUH9648F",
+      "payloadType": "text",
+      "expectedType": "PAN",
+      "description": "Synthetic uppercase PAN identifier LELUH9648F"
+    },
+    {
+      "id": "pos-pan-7",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1062,
+      "payload": "{\"tax\":{\"panNumber\":\"PAXWV5362X\"}}",
+      "payloadType": "json",
+      "expectedType": "PAN",
+      "description": "Synthetic uppercase PAN identifier PAXWV5362X"
+    },
+    {
+      "id": "pos-pan-8",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1063,
+      "payload": "Tax audit reference: PMABK8519B",
+      "payloadType": "text",
+      "expectedType": "PAN",
+      "description": "Synthetic uppercase PAN identifier PMABK8519B"
+    },
+    {
+      "id": "pos-pan-9",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1064,
+      "payload": "{\"tax\":{\"panNumber\":\"VPZRJ5580L\"}}",
+      "payloadType": "json",
+      "expectedType": "PAN",
+      "description": "Synthetic uppercase PAN identifier VPZRJ5580L"
+    },
+    {
+      "id": "pos-pan-10",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1065,
+      "payload": "Tax audit reference: JFFCP9215N",
+      "payloadType": "text",
+      "expectedType": "PAN",
+      "description": "Synthetic uppercase PAN identifier JFFCP9215N"
+    },
+    {
+      "id": "pos-pan-11",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1066,
+      "payload": "{\"tax\":{\"panNumber\":\"RGRRD1424M\"}}",
+      "payloadType": "json",
+      "expectedType": "PAN",
+      "description": "Synthetic uppercase PAN identifier RGRRD1424M"
+    },
+    {
+      "id": "pos-pan-12",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1067,
+      "payload": "Tax audit reference: BEJVU3892D",
+      "payloadType": "text",
+      "expectedType": "PAN",
+      "description": "Synthetic uppercase PAN identifier BEJVU3892D"
+    },
+    {
+      "id": "pos-pan-13",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1068,
+      "payload": "{\"tax\":{\"panNumber\":\"QSSSJ1780R\"}}",
+      "payloadType": "json",
+      "expectedType": "PAN",
+      "description": "Synthetic uppercase PAN identifier QSSSJ1780R"
+    },
+    {
+      "id": "pos-pan-14",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1069,
+      "payload": "Tax audit reference: JWZBU1072A",
+      "payloadType": "text",
+      "expectedType": "PAN",
+      "description": "Synthetic uppercase PAN identifier JWZBU1072A"
+    },
+    {
+      "id": "pos-pan-15",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1070,
+      "payload": "{\"tax\":{\"panNumber\":\"UQCXU2236T\"}}",
+      "payloadType": "json",
+      "expectedType": "PAN",
+      "description": "Synthetic uppercase PAN identifier UQCXU2236T"
+    },
+    {
+      "id": "pos-gstin-1",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1071,
+      "payload": "{\"invoice\":{\"vendorGSTIN\":\"01DXPBH5881T3ZA\"}}",
+      "payloadType": "json",
+      "expectedType": "GSTIN",
+      "description": "Synthetic verified mod-36 GSTIN 01DXPBH5881T3ZA"
+    },
+    {
+      "id": "pos-gstin-2",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1072,
+      "payload": "{\"invoice\":{\"vendorGSTIN\":\"02JSBPB6009DZZI\"}}",
+      "payloadType": "json",
+      "expectedType": "GSTIN",
+      "description": "Synthetic verified mod-36 GSTIN 02JSBPB6009DZZI"
+    },
+    {
+      "id": "pos-gstin-3",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1073,
+      "payload": "{\"invoice\":{\"vendorGSTIN\":\"03RQCBH4005R3Z9\"}}",
+      "payloadType": "json",
+      "expectedType": "GSTIN",
+      "description": "Synthetic verified mod-36 GSTIN 03RQCBH4005R3Z9"
+    },
+    {
+      "id": "pos-gstin-4",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1074,
+      "payload": "{\"invoice\":{\"vendorGSTIN\":\"04TPZHY1993D3Z1\"}}",
+      "payloadType": "json",
+      "expectedType": "GSTIN",
+      "description": "Synthetic verified mod-36 GSTIN 04TPZHY1993D3Z1"
+    },
+    {
+      "id": "pos-gstin-5",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1075,
+      "payload": "{\"invoice\":{\"vendorGSTIN\":\"05TNXZP8144N3ZV\"}}",
+      "payloadType": "json",
+      "expectedType": "GSTIN",
+      "description": "Synthetic verified mod-36 GSTIN 05TNXZP8144N3ZV"
+    },
+    {
+      "id": "pos-gstin-6",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1076,
+      "payload": "{\"invoice\":{\"vendorGSTIN\":\"06GLQDU5347R3ZE\"}}",
+      "payloadType": "json",
+      "expectedType": "GSTIN",
+      "description": "Synthetic verified mod-36 GSTIN 06GLQDU5347R3ZE"
+    },
+    {
+      "id": "pos-gstin-7",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1077,
+      "payload": "{\"invoice\":{\"vendorGSTIN\":\"07TVUJQ5913D3ZZ\"}}",
+      "payloadType": "json",
+      "expectedType": "GSTIN",
+      "description": "Synthetic verified mod-36 GSTIN 07TVUJQ5913D3ZZ"
+    },
+    {
+      "id": "pos-gstin-8",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1078,
+      "payload": "{\"invoice\":{\"vendorGSTIN\":\"08CUFDH3375W1ZC\"}}",
+      "payloadType": "json",
+      "expectedType": "GSTIN",
+      "description": "Synthetic verified mod-36 GSTIN 08CUFDH3375W1ZC"
+    },
+    {
+      "id": "pos-gstin-9",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1079,
+      "payload": "{\"invoice\":{\"vendorGSTIN\":\"09XUVCS1320N3ZZ\"}}",
+      "payloadType": "json",
+      "expectedType": "GSTIN",
+      "description": "Synthetic verified mod-36 GSTIN 09XUVCS1320N3ZZ"
+    },
+    {
+      "id": "pos-gstin-10",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1080,
+      "payload": "{\"invoice\":{\"vendorGSTIN\":\"10KVNVJ2304S1ZV\"}}",
+      "payloadType": "json",
+      "expectedType": "GSTIN",
+      "description": "Synthetic verified mod-36 GSTIN 10KVNVJ2304S1ZV"
+    },
+    {
+      "id": "pos-gstin-11",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1081,
+      "payload": "{\"invoice\":{\"vendorGSTIN\":\"11GFSRS1823C1ZF\"}}",
+      "payloadType": "json",
+      "expectedType": "GSTIN",
+      "description": "Synthetic verified mod-36 GSTIN 11GFSRS1823C1ZF"
+    },
+    {
+      "id": "pos-gstin-12",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1082,
+      "payload": "{\"invoice\":{\"vendorGSTIN\":\"12UDXDV5344F1ZA\"}}",
+      "payloadType": "json",
+      "expectedType": "GSTIN",
+      "description": "Synthetic verified mod-36 GSTIN 12UDXDV5344F1ZA"
+    },
+    {
+      "id": "pos-gstin-13",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1083,
+      "payload": "{\"invoice\":{\"vendorGSTIN\":\"13PFVXA5401F3ZZ\"}}",
+      "payloadType": "json",
+      "expectedType": "GSTIN",
+      "description": "Synthetic verified mod-36 GSTIN 13PFVXA5401F3ZZ"
+    },
+    {
+      "id": "pos-gstin-14",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1084,
+      "payload": "{\"invoice\":{\"vendorGSTIN\":\"14PKSUL8754C2Z5\"}}",
+      "payloadType": "json",
+      "expectedType": "GSTIN",
+      "description": "Synthetic verified mod-36 GSTIN 14PKSUL8754C2Z5"
+    },
+    {
+      "id": "pos-gstin-15",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1085,
+      "payload": "{\"invoice\":{\"vendorGSTIN\":\"15TQVJD5611G3ZN\"}}",
+      "payloadType": "json",
+      "expectedType": "GSTIN",
+      "description": "Synthetic verified mod-36 GSTIN 15TQVJD5611G3ZN"
+    },
+    {
+      "id": "pos-upi-1",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1086,
+      "payload": "Payment request forwarded to amit664@paytm for order checkout",
+      "payloadType": "text",
+      "expectedType": "UPI",
+      "description": "Synthetic UPI virtual payment address amit664@paytm"
+    },
+    {
+      "id": "pos-upi-2",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1087,
+      "payload": "Payment request forwarded to vikram690@barodampay for order checkout",
+      "payloadType": "text",
+      "expectedType": "UPI",
+      "description": "Synthetic UPI virtual payment address vikram690@barodampay"
+    },
+    {
+      "id": "pos-upi-3",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1088,
+      "payload": "Payment request forwarded to neha201@upi for order checkout",
+      "payloadType": "text",
+      "expectedType": "UPI",
+      "description": "Synthetic UPI virtual payment address neha201@upi"
+    },
+    {
+      "id": "pos-upi-4",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1089,
+      "payload": "Payment request forwarded to neha275@paytm for order checkout",
+      "payloadType": "text",
+      "expectedType": "UPI",
+      "description": "Synthetic UPI virtual payment address neha275@paytm"
+    },
+    {
+      "id": "pos-upi-5",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1090,
+      "payload": "Payment request forwarded to vikram189@axl for order checkout",
+      "payloadType": "text",
+      "expectedType": "UPI",
+      "description": "Synthetic UPI virtual payment address vikram189@axl"
+    },
+    {
+      "id": "pos-upi-6",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1091,
+      "payload": "Payment request forwarded to divya329@icici for order checkout",
+      "payloadType": "text",
+      "expectedType": "UPI",
+      "description": "Synthetic UPI virtual payment address divya329@icici"
+    },
+    {
+      "id": "pos-upi-7",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1092,
+      "payload": "Payment request forwarded to sneha907@oksbi for order checkout",
+      "payloadType": "text",
+      "expectedType": "UPI",
+      "description": "Synthetic UPI virtual payment address sneha907@oksbi"
+    },
+    {
+      "id": "pos-upi-8",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1093,
+      "payload": "Payment request forwarded to arjun734@icici for order checkout",
+      "payloadType": "text",
+      "expectedType": "UPI",
+      "description": "Synthetic UPI virtual payment address arjun734@icici"
+    },
+    {
+      "id": "pos-upi-9",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1094,
+      "payload": "Payment request forwarded to divya743@barodampay for order checkout",
+      "payloadType": "text",
+      "expectedType": "UPI",
+      "description": "Synthetic UPI virtual payment address divya743@barodampay"
+    },
+    {
+      "id": "pos-upi-10",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1095,
+      "payload": "Payment request forwarded to rahul542@paytm for order checkout",
+      "payloadType": "text",
+      "expectedType": "UPI",
+      "description": "Synthetic UPI virtual payment address rahul542@paytm"
+    },
+    {
+      "id": "pos-card-1",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1096,
+      "payload": "{\"billing\":{\"cardNumber\":\"4111111111111111\"}}",
+      "payloadType": "json",
+      "expectedType": "CARD",
+      "description": "Synthetic Luhn-valid card number"
+    },
+    {
+      "id": "pos-card-2",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1097,
+      "payload": "{\"billing\":{\"cardNumber\":\"4111111111111111\"}}",
+      "payloadType": "json",
+      "expectedType": "CARD",
+      "description": "Synthetic Luhn-valid card number"
+    },
+    {
+      "id": "pos-card-3",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1098,
+      "payload": "{\"billing\":{\"cardNumber\":\"4111111111111111\"}}",
+      "payloadType": "json",
+      "expectedType": "CARD",
+      "description": "Synthetic Luhn-valid card number"
+    },
+    {
+      "id": "pos-card-4",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1099,
+      "payload": "{\"billing\":{\"cardNumber\":\"4111111111111111\"}}",
+      "payloadType": "json",
+      "expectedType": "CARD",
+      "description": "Synthetic Luhn-valid card number"
+    },
+    {
+      "id": "pos-card-5",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1100,
+      "payload": "{\"billing\":{\"cardNumber\":\"4111111111111111\"}}",
+      "payloadType": "json",
+      "expectedType": "CARD",
+      "description": "Synthetic Luhn-valid card number"
+    },
+    {
+      "id": "pos-card-6",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1101,
+      "payload": "{\"billing\":{\"cardNumber\":\"4111111111111111\"}}",
+      "payloadType": "json",
+      "expectedType": "CARD",
+      "description": "Synthetic Luhn-valid card number"
+    },
+    {
+      "id": "pos-card-7",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1102,
+      "payload": "{\"billing\":{\"cardNumber\":\"4111111111111111\"}}",
+      "payloadType": "json",
+      "expectedType": "CARD",
+      "description": "Synthetic Luhn-valid card number"
+    },
+    {
+      "id": "pos-card-8",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1103,
+      "payload": "{\"billing\":{\"cardNumber\":\"4111111111111111\"}}",
+      "payloadType": "json",
+      "expectedType": "CARD",
+      "description": "Synthetic Luhn-valid card number"
+    },
+    {
+      "id": "pos-card-9",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1104,
+      "payload": "{\"billing\":{\"cardNumber\":\"4111111111111111\"}}",
+      "payloadType": "json",
+      "expectedType": "CARD",
+      "description": "Synthetic Luhn-valid card number"
+    },
+    {
+      "id": "pos-card-10",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1105,
+      "payload": "{\"billing\":{\"cardNumber\":\"4111111111111111\"}}",
+      "payloadType": "json",
+      "expectedType": "CARD",
+      "description": "Synthetic Luhn-valid card number"
+    },
+    {
+      "id": "pos-ctx-email-1",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1106,
+      "payload": "{\"customer_email\":\"user-alias-10\"}",
+      "payloadType": "json",
+      "expectedType": "EMAIL",
+      "description": "Contextual field customer_email with non-standard alias"
+    },
+    {
+      "id": "pos-ctx-email-2",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1107,
+      "payload": "{\"customer_email\":\"user-alias-11\"}",
+      "payloadType": "json",
+      "expectedType": "EMAIL",
+      "description": "Contextual field customer_email with non-standard alias"
+    },
+    {
+      "id": "pos-ctx-email-3",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1108,
+      "payload": "{\"customer_email\":\"user-alias-12\"}",
+      "payloadType": "json",
+      "expectedType": "EMAIL",
+      "description": "Contextual field customer_email with non-standard alias"
+    },
+    {
+      "id": "pos-ctx-email-4",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1109,
+      "payload": "{\"customer_email\":\"user-alias-13\"}",
+      "payloadType": "json",
+      "expectedType": "EMAIL",
+      "description": "Contextual field customer_email with non-standard alias"
+    },
+    {
+      "id": "pos-ctx-email-5",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1110,
+      "payload": "{\"customer_email\":\"user-alias-14\"}",
+      "payloadType": "json",
+      "expectedType": "EMAIL",
+      "description": "Contextual field customer_email with non-standard alias"
+    },
+    {
+      "id": "pos-nested-1",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1111,
+      "payload": "{\"organization\":{\"departments\":[{\"name\":\"Support\",\"contacts\":[\"nested.contact0@example.com\",\"+91 9811223340\"]}]}}",
+      "payloadType": "json",
+      "expectedType": "EMAIL",
+      "description": "Nested array containing multiple sensitive identifiers"
+    },
+    {
+      "id": "pos-nested-2",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1112,
+      "payload": "{\"organization\":{\"departments\":[{\"name\":\"Support\",\"contacts\":[\"nested.contact1@example.com\",\"+91 9811223341\"]}]}}",
+      "payloadType": "json",
+      "expectedType": "EMAIL",
+      "description": "Nested array containing multiple sensitive identifiers"
+    },
+    {
+      "id": "pos-nested-3",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1113,
+      "payload": "{\"organization\":{\"departments\":[{\"name\":\"Support\",\"contacts\":[\"nested.contact2@example.com\",\"+91 9811223342\"]}]}}",
+      "payloadType": "json",
+      "expectedType": "EMAIL",
+      "description": "Nested array containing multiple sensitive identifiers"
+    },
+    {
+      "id": "pos-nested-4",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1114,
+      "payload": "{\"organization\":{\"departments\":[{\"name\":\"Support\",\"contacts\":[\"nested.contact3@example.com\",\"+91 9811223343\"]}]}}",
+      "payloadType": "json",
+      "expectedType": "EMAIL",
+      "description": "Nested array containing multiple sensitive identifiers"
+    },
+    {
+      "id": "pos-nested-5",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1115,
+      "payload": "{\"organization\":{\"departments\":[{\"name\":\"Support\",\"contacts\":[\"nested.contact4@example.com\",\"+91 9811223344\"]}]}}",
+      "payloadType": "json",
+      "expectedType": "EMAIL",
+      "description": "Nested array containing multiple sensitive identifiers"
+    },
+    {
+      "id": "pos-nested-6",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1116,
+      "payload": "{\"organization\":{\"departments\":[{\"name\":\"Support\",\"contacts\":[\"nested.contact5@example.com\",\"+91 9811223345\"]}]}}",
+      "payloadType": "json",
+      "expectedType": "EMAIL",
+      "description": "Nested array containing multiple sensitive identifiers"
+    },
+    {
+      "id": "pos-nested-7",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1117,
+      "payload": "{\"organization\":{\"departments\":[{\"name\":\"Support\",\"contacts\":[\"nested.contact6@example.com\",\"+91 9811223346\"]}]}}",
+      "payloadType": "json",
+      "expectedType": "EMAIL",
+      "description": "Nested array containing multiple sensitive identifiers"
+    },
+    {
+      "id": "pos-nested-8",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1118,
+      "payload": "{\"organization\":{\"departments\":[{\"name\":\"Support\",\"contacts\":[\"nested.contact7@example.com\",\"+91 9811223347\"]}]}}",
+      "payloadType": "json",
+      "expectedType": "EMAIL",
+      "description": "Nested array containing multiple sensitive identifiers"
+    },
+    {
+      "id": "pos-nested-9",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1119,
+      "payload": "{\"organization\":{\"departments\":[{\"name\":\"Support\",\"contacts\":[\"nested.contact8@example.com\",\"+91 9811223348\"]}]}}",
+      "payloadType": "json",
+      "expectedType": "EMAIL",
+      "description": "Nested array containing multiple sensitive identifiers"
+    },
+    {
+      "id": "pos-nested-10",
+      "label": "positive",
+      "synthetic": true,
+      "seed": 1120,
+      "payload": "{\"organization\":{\"departments\":[{\"name\":\"Support\",\"contacts\":[\"nested.contact9@example.com\",\"+91 9811223349\"]}]}}",
+      "payloadType": "json",
+      "expectedType": "EMAIL",
+      "description": "Nested array containing multiple sensitive identifiers"
+    },
+    {
+      "id": "neg-email-frag-1",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3001,
+      "payload": "Send email to the administrator for account activation",
+      "payloadType": "text",
+      "expectedType": null,
+      "description": "Free text mentioning \"email\" without any actual address"
+    },
+    {
+      "id": "neg-email-frag-2",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3002,
+      "payload": "Please note that email is required for registration",
+      "payloadType": "text",
+      "expectedType": null,
+      "description": "Free text mentioning \"email\" without any actual address"
+    },
+    {
+      "id": "neg-email-frag-3",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3003,
+      "payload": "Contact us at user at domain dot com for inquiries",
+      "payloadType": "text",
+      "expectedType": null,
+      "description": "Free text mentioning \"email\" without any actual address"
+    },
+    {
+      "id": "neg-email-frag-4",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3004,
+      "payload": "No email provided in application form",
+      "payloadType": "text",
+      "expectedType": null,
+      "description": "Free text mentioning \"email\" without any actual address"
+    },
+    {
+      "id": "neg-email-frag-5",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3005,
+      "payload": "The word email should not trigger false positives",
+      "payloadType": "text",
+      "expectedType": null,
+      "description": "Free text mentioning \"email\" without any actual address"
+    },
+    {
+      "id": "neg-email-frag-6",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3006,
+      "payload": "User forgot password and requested email verification",
+      "payloadType": "text",
+      "expectedType": null,
+      "description": "Free text mentioning \"email\" without any actual address"
+    },
+    {
+      "id": "neg-email-frag-7",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3007,
+      "payload": "Enter your work or personal email address",
+      "payloadType": "text",
+      "expectedType": null,
+      "description": "Free text mentioning \"email\" without any actual address"
+    },
+    {
+      "id": "neg-email-frag-8",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3008,
+      "payload": "Email notifications are currently disabled",
+      "payloadType": "text",
+      "expectedType": null,
+      "description": "Free text mentioning \"email\" without any actual address"
+    },
+    {
+      "id": "neg-email-frag-9",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3009,
+      "payload": "Check your email spam folder for password reset",
+      "payloadType": "text",
+      "expectedType": null,
+      "description": "Free text mentioning \"email\" without any actual address"
+    },
+    {
+      "id": "neg-email-frag-10",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3010,
+      "payload": "Support desk email dispatch system online",
+      "payloadType": "text",
+      "expectedType": null,
+      "description": "Free text mentioning \"email\" without any actual address"
+    },
+    {
+      "id": "neg-email-frag-11",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3011,
+      "payload": "Confirmation email has been queued",
+      "payloadType": "text",
+      "expectedType": null,
+      "description": "Free text mentioning \"email\" without any actual address"
+    },
+    {
+      "id": "neg-email-frag-12",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3012,
+      "payload": "Email delivery status: pending",
+      "payloadType": "text",
+      "expectedType": null,
+      "description": "Free text mentioning \"email\" without any actual address"
+    },
+    {
+      "id": "neg-email-frag-13",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3013,
+      "payload": "Verify email before accessing portal",
+      "payloadType": "text",
+      "expectedType": null,
+      "description": "Free text mentioning \"email\" without any actual address"
+    },
+    {
+      "id": "neg-email-frag-14",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3014,
+      "payload": "Update contact email in user settings",
+      "payloadType": "text",
+      "expectedType": null,
+      "description": "Free text mentioning \"email\" without any actual address"
+    },
+    {
+      "id": "neg-email-frag-15",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3015,
+      "payload": "Email digest frequency set to weekly",
+      "payloadType": "text",
+      "expectedType": null,
+      "description": "Free text mentioning \"email\" without any actual address"
+    },
+    {
+      "id": "neg-email-frag-16",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3016,
+      "payload": "System log: email service healthy",
+      "payloadType": "text",
+      "expectedType": null,
+      "description": "Free text mentioning \"email\" without any actual address"
+    },
+    {
+      "id": "neg-email-frag-17",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3017,
+      "payload": "Invalid email format warning displayed",
+      "payloadType": "text",
+      "expectedType": null,
+      "description": "Free text mentioning \"email\" without any actual address"
+    },
+    {
+      "id": "neg-email-frag-18",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3018,
+      "payload": "Auto-reply email configured by employee",
+      "payloadType": "text",
+      "expectedType": null,
+      "description": "Free text mentioning \"email\" without any actual address"
+    },
+    {
+      "id": "neg-email-frag-19",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3019,
+      "payload": "Secondary email address is optional",
+      "payloadType": "text",
+      "expectedType": null,
+      "description": "Free text mentioning \"email\" without any actual address"
+    },
+    {
+      "id": "neg-email-frag-20",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3020,
+      "payload": "Email template rendered without errors",
+      "payloadType": "text",
+      "expectedType": null,
+      "description": "Free text mentioning \"email\" without any actual address"
+    },
+    {
+      "id": "neg-order-id-1",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3021,
+      "payload": "{\"order\":{\"trackingId\":\"PROD-SKU-318353657051\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-2",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3022,
+      "payload": "{\"order\":{\"trackingId\":\"c3b5a1f2-789a-4bc3-9e12-4da41817d4\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-3",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3023,
+      "payload": "{\"order\":{\"trackingId\":\"PROD-SKU-314098208816\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-4",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3024,
+      "payload": "{\"order\":{\"trackingId\":\"c3b5a1f2-789a-4bc3-9e12-d95872ec2d\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-5",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3025,
+      "payload": "{\"order\":{\"trackingId\":\"PROD-SKU-300469020101\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-6",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3026,
+      "payload": "{\"order\":{\"trackingId\":\"c3b5a1f2-789a-4bc3-9e12-3076834786\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-7",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3027,
+      "payload": "{\"order\":{\"trackingId\":\"PROD-SKU-673552858223\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-8",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3028,
+      "payload": "{\"order\":{\"trackingId\":\"c3b5a1f2-789a-4bc3-9e12-595c110a04\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-9",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3029,
+      "payload": "{\"order\":{\"trackingId\":\"PROD-SKU-430994722805\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-10",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3030,
+      "payload": "{\"order\":{\"trackingId\":\"c3b5a1f2-789a-4bc3-9e12-bb10bcd48f\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-11",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3031,
+      "payload": "{\"order\":{\"trackingId\":\"PROD-SKU-470768178114\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-12",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3032,
+      "payload": "{\"order\":{\"trackingId\":\"c3b5a1f2-789a-4bc3-9e12-a645e95c39\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-13",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3033,
+      "payload": "{\"order\":{\"trackingId\":\"PROD-SKU-522228705416\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-14",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3034,
+      "payload": "{\"order\":{\"trackingId\":\"c3b5a1f2-789a-4bc3-9e12-7fabf82c2a\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-15",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3035,
+      "payload": "{\"order\":{\"trackingId\":\"PROD-SKU-762684938636\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-16",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3036,
+      "payload": "{\"order\":{\"trackingId\":\"c3b5a1f2-789a-4bc3-9e12-99a7e56aa2\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-17",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3037,
+      "payload": "{\"order\":{\"trackingId\":\"PROD-SKU-403679677843\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-18",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3038,
+      "payload": "{\"order\":{\"trackingId\":\"c3b5a1f2-789a-4bc3-9e12-63b42be8b1\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-19",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3039,
+      "payload": "{\"order\":{\"trackingId\":\"PROD-SKU-462910856352\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-20",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3040,
+      "payload": "{\"order\":{\"trackingId\":\"c3b5a1f2-789a-4bc3-9e12-bb936e1b0c\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-21",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3041,
+      "payload": "{\"order\":{\"trackingId\":\"PROD-SKU-701492168474\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-22",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3042,
+      "payload": "{\"order\":{\"trackingId\":\"c3b5a1f2-789a-4bc3-9e12-54cb87d32e\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-23",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3043,
+      "payload": "{\"order\":{\"trackingId\":\"PROD-SKU-883303846185\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-24",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3044,
+      "payload": "{\"order\":{\"trackingId\":\"c3b5a1f2-789a-4bc3-9e12-dc7f9f9d44\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-order-id-25",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3045,
+      "payload": "{\"order\":{\"trackingId\":\"PROD-SKU-134766104258\",\"status\":\"shipped\"}}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign SKU/order/UUID identifier not configured as sensitive"
+    },
+    {
+      "id": "neg-price-pin-1",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3046,
+      "payload": "{\"shipping\":{\"postalCode\":\"560001\",\"country\":\"IN\"},\"payment\":{\"amount\":\"199.99\",\"currency\":\"INR\"},\"createdAt\":1732700000000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-2",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3047,
+      "payload": "{\"shipping\":{\"postalCode\":\"560002\",\"country\":\"IN\"},\"payment\":{\"amount\":\"215.49\",\"currency\":\"INR\"},\"createdAt\":1732703600000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-3",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3048,
+      "payload": "{\"shipping\":{\"postalCode\":\"560003\",\"country\":\"IN\"},\"payment\":{\"amount\":\"230.99\",\"currency\":\"INR\"},\"createdAt\":1732707200000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-4",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3049,
+      "payload": "{\"shipping\":{\"postalCode\":\"560004\",\"country\":\"IN\"},\"payment\":{\"amount\":\"246.49\",\"currency\":\"INR\"},\"createdAt\":1732710800000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-5",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3050,
+      "payload": "{\"shipping\":{\"postalCode\":\"560005\",\"country\":\"IN\"},\"payment\":{\"amount\":\"261.99\",\"currency\":\"INR\"},\"createdAt\":1732714400000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-6",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3051,
+      "payload": "{\"shipping\":{\"postalCode\":\"560006\",\"country\":\"IN\"},\"payment\":{\"amount\":\"277.49\",\"currency\":\"INR\"},\"createdAt\":1732718000000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-7",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3052,
+      "payload": "{\"shipping\":{\"postalCode\":\"560007\",\"country\":\"IN\"},\"payment\":{\"amount\":\"292.99\",\"currency\":\"INR\"},\"createdAt\":1732721600000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-8",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3053,
+      "payload": "{\"shipping\":{\"postalCode\":\"560008\",\"country\":\"IN\"},\"payment\":{\"amount\":\"308.49\",\"currency\":\"INR\"},\"createdAt\":1732725200000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-9",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3054,
+      "payload": "{\"shipping\":{\"postalCode\":\"560009\",\"country\":\"IN\"},\"payment\":{\"amount\":\"323.99\",\"currency\":\"INR\"},\"createdAt\":1732728800000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-10",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3055,
+      "payload": "{\"shipping\":{\"postalCode\":\"560010\",\"country\":\"IN\"},\"payment\":{\"amount\":\"339.49\",\"currency\":\"INR\"},\"createdAt\":1732732400000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-11",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3056,
+      "payload": "{\"shipping\":{\"postalCode\":\"560011\",\"country\":\"IN\"},\"payment\":{\"amount\":\"354.99\",\"currency\":\"INR\"},\"createdAt\":1732736000000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-12",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3057,
+      "payload": "{\"shipping\":{\"postalCode\":\"560012\",\"country\":\"IN\"},\"payment\":{\"amount\":\"370.49\",\"currency\":\"INR\"},\"createdAt\":1732739600000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-13",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3058,
+      "payload": "{\"shipping\":{\"postalCode\":\"560013\",\"country\":\"IN\"},\"payment\":{\"amount\":\"385.99\",\"currency\":\"INR\"},\"createdAt\":1732743200000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-14",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3059,
+      "payload": "{\"shipping\":{\"postalCode\":\"560014\",\"country\":\"IN\"},\"payment\":{\"amount\":\"401.49\",\"currency\":\"INR\"},\"createdAt\":1732746800000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-15",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3060,
+      "payload": "{\"shipping\":{\"postalCode\":\"560015\",\"country\":\"IN\"},\"payment\":{\"amount\":\"416.99\",\"currency\":\"INR\"},\"createdAt\":1732750400000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-16",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3061,
+      "payload": "{\"shipping\":{\"postalCode\":\"560016\",\"country\":\"IN\"},\"payment\":{\"amount\":\"432.49\",\"currency\":\"INR\"},\"createdAt\":1732754000000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-17",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3062,
+      "payload": "{\"shipping\":{\"postalCode\":\"560017\",\"country\":\"IN\"},\"payment\":{\"amount\":\"447.99\",\"currency\":\"INR\"},\"createdAt\":1732757600000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-18",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3063,
+      "payload": "{\"shipping\":{\"postalCode\":\"560018\",\"country\":\"IN\"},\"payment\":{\"amount\":\"463.49\",\"currency\":\"INR\"},\"createdAt\":1732761200000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-19",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3064,
+      "payload": "{\"shipping\":{\"postalCode\":\"560019\",\"country\":\"IN\"},\"payment\":{\"amount\":\"478.99\",\"currency\":\"INR\"},\"createdAt\":1732764800000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-20",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3065,
+      "payload": "{\"shipping\":{\"postalCode\":\"560020\",\"country\":\"IN\"},\"payment\":{\"amount\":\"494.49\",\"currency\":\"INR\"},\"createdAt\":1732768400000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-21",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3066,
+      "payload": "{\"shipping\":{\"postalCode\":\"560021\",\"country\":\"IN\"},\"payment\":{\"amount\":\"509.99\",\"currency\":\"INR\"},\"createdAt\":1732772000000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-22",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3067,
+      "payload": "{\"shipping\":{\"postalCode\":\"560022\",\"country\":\"IN\"},\"payment\":{\"amount\":\"525.49\",\"currency\":\"INR\"},\"createdAt\":1732775600000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-23",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3068,
+      "payload": "{\"shipping\":{\"postalCode\":\"560023\",\"country\":\"IN\"},\"payment\":{\"amount\":\"540.99\",\"currency\":\"INR\"},\"createdAt\":1732779200000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-24",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3069,
+      "payload": "{\"shipping\":{\"postalCode\":\"560024\",\"country\":\"IN\"},\"payment\":{\"amount\":\"556.49\",\"currency\":\"INR\"},\"createdAt\":1732782800000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-price-pin-25",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3070,
+      "payload": "{\"shipping\":{\"postalCode\":\"560025\",\"country\":\"IN\"},\"payment\":{\"amount\":\"571.99\",\"currency\":\"INR\"},\"createdAt\":1732786400000}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Benign postal code, price, and timestamp metadata"
+    },
+    {
+      "id": "neg-near-miss-1",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3071,
+      "payload": "{\"itemCode\":\"234567890125\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "12-digit number with invalid Verhoeff checksum"
+    },
+    {
+      "id": "neg-near-miss-2",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3072,
+      "payload": "{\"itemCode\":\"4111111111111112\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "16-digit card number with invalid Luhn checksum"
+    },
+    {
+      "id": "neg-near-miss-3",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3073,
+      "payload": "{\"itemCode\":\"abcde1234f\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Lowercase PAN candidate (rejected by strict uppercase recogniser)"
+    },
+    {
+      "id": "neg-near-miss-4",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3074,
+      "payload": "{\"itemCode\":\"23456789012\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "11-digit number (too short for Aadhaar or 12-digit phone)"
+    },
+    {
+      "id": "neg-near-miss-5",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3075,
+      "payload": "{\"itemCode\":\"234567890125\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "12-digit number with invalid Verhoeff checksum"
+    },
+    {
+      "id": "neg-near-miss-6",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3076,
+      "payload": "{\"itemCode\":\"4111111111111112\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "16-digit card number with invalid Luhn checksum"
+    },
+    {
+      "id": "neg-near-miss-7",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3077,
+      "payload": "{\"itemCode\":\"abcde1234f\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Lowercase PAN candidate (rejected by strict uppercase recogniser)"
+    },
+    {
+      "id": "neg-near-miss-8",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3078,
+      "payload": "{\"itemCode\":\"23456789012\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "11-digit number (too short for Aadhaar or 12-digit phone)"
+    },
+    {
+      "id": "neg-near-miss-9",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3079,
+      "payload": "{\"itemCode\":\"234567890125\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "12-digit number with invalid Verhoeff checksum"
+    },
+    {
+      "id": "neg-near-miss-10",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3080,
+      "payload": "{\"itemCode\":\"4111111111111112\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "16-digit card number with invalid Luhn checksum"
+    },
+    {
+      "id": "neg-near-miss-11",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3081,
+      "payload": "{\"itemCode\":\"abcde1234f\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Lowercase PAN candidate (rejected by strict uppercase recogniser)"
+    },
+    {
+      "id": "neg-near-miss-12",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3082,
+      "payload": "{\"itemCode\":\"23456789012\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "11-digit number (too short for Aadhaar or 12-digit phone)"
+    },
+    {
+      "id": "neg-near-miss-13",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3083,
+      "payload": "{\"itemCode\":\"234567890125\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "12-digit number with invalid Verhoeff checksum"
+    },
+    {
+      "id": "neg-near-miss-14",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3084,
+      "payload": "{\"itemCode\":\"4111111111111112\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "16-digit card number with invalid Luhn checksum"
+    },
+    {
+      "id": "neg-near-miss-15",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3085,
+      "payload": "{\"itemCode\":\"abcde1234f\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Lowercase PAN candidate (rejected by strict uppercase recogniser)"
+    },
+    {
+      "id": "neg-near-miss-16",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3086,
+      "payload": "{\"itemCode\":\"23456789012\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "11-digit number (too short for Aadhaar or 12-digit phone)"
+    },
+    {
+      "id": "neg-near-miss-17",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3087,
+      "payload": "{\"itemCode\":\"234567890125\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "12-digit number with invalid Verhoeff checksum"
+    },
+    {
+      "id": "neg-near-miss-18",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3088,
+      "payload": "{\"itemCode\":\"4111111111111112\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "16-digit card number with invalid Luhn checksum"
+    },
+    {
+      "id": "neg-near-miss-19",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3089,
+      "payload": "{\"itemCode\":\"abcde1234f\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Lowercase PAN candidate (rejected by strict uppercase recogniser)"
+    },
+    {
+      "id": "neg-near-miss-20",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3090,
+      "payload": "{\"itemCode\":\"23456789012\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "11-digit number (too short for Aadhaar or 12-digit phone)"
+    },
+    {
+      "id": "neg-near-miss-21",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3091,
+      "payload": "{\"itemCode\":\"234567890125\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "12-digit number with invalid Verhoeff checksum"
+    },
+    {
+      "id": "neg-near-miss-22",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3092,
+      "payload": "{\"itemCode\":\"4111111111111112\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "16-digit card number with invalid Luhn checksum"
+    },
+    {
+      "id": "neg-near-miss-23",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3093,
+      "payload": "{\"itemCode\":\"abcde1234f\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Lowercase PAN candidate (rejected by strict uppercase recogniser)"
+    },
+    {
+      "id": "neg-near-miss-24",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3094,
+      "payload": "{\"itemCode\":\"23456789012\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "11-digit number (too short for Aadhaar or 12-digit phone)"
+    },
+    {
+      "id": "neg-near-miss-25",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3095,
+      "payload": "{\"itemCode\":\"234567890125\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "12-digit number with invalid Verhoeff checksum"
+    },
+    {
+      "id": "neg-hex-nonce-1",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3096,
+      "payload": "{\"csrfToken\":\"24e72dd501a759a9db4eb87088ca9a2e\",\"traceId\":\"trace-24e72dd5\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-2",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3097,
+      "payload": "{\"csrfToken\":\"96ddab8eb43441670d6c65cfab72ca1c\",\"traceId\":\"trace-96ddab8e\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-3",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3098,
+      "payload": "{\"csrfToken\":\"d9d062bdf22a9f199f08638fc9574a42\",\"traceId\":\"trace-d9d062bd\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-4",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3099,
+      "payload": "{\"csrfToken\":\"192d5391f37ae3dc2a3f5cc8fa8f99ed\",\"traceId\":\"trace-192d5391\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-5",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3100,
+      "payload": "{\"csrfToken\":\"d7ddfa86fab5f24582a926c0e93117cf\",\"traceId\":\"trace-d7ddfa86\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-6",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3101,
+      "payload": "{\"csrfToken\":\"dcff4003bb9072ecde2761c91c434a50\",\"traceId\":\"trace-dcff4003\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-7",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3102,
+      "payload": "{\"csrfToken\":\"197ce6dfcb5f2f9f70521b55bbd19a9c\",\"traceId\":\"trace-197ce6df\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-8",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3103,
+      "payload": "{\"csrfToken\":\"b617dbccbb97c6120d9edb02db73a265\",\"traceId\":\"trace-b617dbcc\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-9",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3104,
+      "payload": "{\"csrfToken\":\"62aca8bb8f3018bd7777b3a842f7d103\",\"traceId\":\"trace-62aca8bb\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-10",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3105,
+      "payload": "{\"csrfToken\":\"c39061b925a3da5ed122432386c9d971\",\"traceId\":\"trace-c39061b9\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-11",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3106,
+      "payload": "{\"csrfToken\":\"0771c72240b9d388bac0a385ea870f73\",\"traceId\":\"trace-0771c722\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-12",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3107,
+      "payload": "{\"csrfToken\":\"53a7c34c6f7dee93a58877f281612c3d\",\"traceId\":\"trace-53a7c34c\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-13",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3108,
+      "payload": "{\"csrfToken\":\"73632d9ea08ad94ecf4cd1db2ed79bce\",\"traceId\":\"trace-73632d9e\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-14",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3109,
+      "payload": "{\"csrfToken\":\"1adfe6da13c0863a3be66a9b82bd2b85\",\"traceId\":\"trace-1adfe6da\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-15",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3110,
+      "payload": "{\"csrfToken\":\"620ddbbf638cb860721a6adee0444fdb\",\"traceId\":\"trace-620ddbbf\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-16",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3111,
+      "payload": "{\"csrfToken\":\"cedc034b1f8d68bd4786716b7632ab7a\",\"traceId\":\"trace-cedc034b\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-17",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3112,
+      "payload": "{\"csrfToken\":\"d730437871e66084c1a0dd07149cf9f4\",\"traceId\":\"trace-d7304378\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-18",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3113,
+      "payload": "{\"csrfToken\":\"8db9a78d9629a0fd22f736d48adac460\",\"traceId\":\"trace-8db9a78d\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-19",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3114,
+      "payload": "{\"csrfToken\":\"f71f0be0261af8a40fb6cf0226d4eca9\",\"traceId\":\"trace-f71f0be0\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-20",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3115,
+      "payload": "{\"csrfToken\":\"a5c483f1dd1c6dfc381d68ed24b2e300\",\"traceId\":\"trace-a5c483f1\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-21",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3116,
+      "payload": "{\"csrfToken\":\"4c12ff61e2c7e8ddc33938ee90218e9b\",\"traceId\":\"trace-4c12ff61\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-22",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3117,
+      "payload": "{\"csrfToken\":\"da6e9b0c8f2254031bfe079e181c7716\",\"traceId\":\"trace-da6e9b0c\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-23",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3118,
+      "payload": "{\"csrfToken\":\"84d52ebb8ac5bfa1b64a34c036008ad2\",\"traceId\":\"trace-84d52ebb\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-24",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3119,
+      "payload": "{\"csrfToken\":\"d57e09968a6b1bbdafe57b4734bc66c4\",\"traceId\":\"trace-d57e0996\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    },
+    {
+      "id": "neg-hex-nonce-25",
+      "label": "negative",
+      "synthetic": true,
+      "seed": 3120,
+      "payload": "{\"csrfToken\":\"90280bb2065f6db5f96e32111b3fee97\",\"traceId\":\"trace-90280bb2\"}",
+      "payloadType": "json",
+      "expectedType": null,
+      "description": "Random hexadecimal cryptographic nonce/token"
+    }
+  ]
+}

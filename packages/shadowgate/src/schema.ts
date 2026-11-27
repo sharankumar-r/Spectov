@@ -84,6 +84,7 @@ export const FindingSchema = z.object({
   encoding: z.string(),
   location: z.string(),
   confidence: z.number().min(0).max(1),
+  reason: z.string().optional(),
 });
 export type Finding = z.infer<typeof FindingSchema>;
 

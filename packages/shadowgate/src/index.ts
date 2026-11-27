@@ -18,6 +18,7 @@ import './intercept/form.js';
 import { TaintStore } from './taint/store.js';
 import { observeSensitiveInputs } from './taint/capture.js';
 import type { MatchResult } from './taint/ahocorasick.js';
+import { runDetectorPipeline } from './detect/pipeline.js';
 import { AuditLedger } from './ledger/ledger.js';
 import { generateReceipt } from './ledger/receipt.js';
 import { EgressPanel } from './ui/panel.js';
@@ -28,6 +29,12 @@ export { AuditLedger } from './ledger/ledger.js';
 export { generateReceipt } from './ledger/receipt.js';
 export { TaintStore } from './taint/store.js';
 export { globalChannelRegistry, setInterceptionHandler } from './intercept/registry.js';
+export { validateVerhoeff, generateVerhoeffCheckDigit } from './detect/verhoeff.js';
+export { validateLuhn } from './detect/luhn.js';
+export { validateGSTIN, generateGSTINCheckDigit } from './detect/gstin.js';
+export * from './detect/recognisers.js';
+export * from './detect/pipeline.js';
+export { NerClient } from './detect/ner-client.js';
 
 class ShadowGateInstance {
   private config: ShadowGateConfig | null = null;
@@ -106,9 +113,10 @@ class ShadowGateInstance {
           ? 'monitor_mode'
           : 'rule_match';
 
-      // Scan all payload segments for taint matches
+      // Scan all payload segments for taint matches and deterministic recognisers
       const findings: Finding[] = [];
       if (event.segments && event.segments.length > 0) {
+        // 1. Taint Scanner
         for (const segment of event.segments) {
           const matches = this.taintStore.scan(segment.text);
           for (const match of matches) {
@@ -118,7 +126,25 @@ class ShadowGateInstance {
               encoding: match.encoding,
               location: segment.location,
               confidence: 1.0,
+              reason: `Observed value taint match (${match.encoding})`,
             });
+          }
+        }
+
+        // 2. Deterministic Detector Pipeline
+        const detectorResult = runDetectorPipeline(event.segments, {
+          minConfidence: this.config?.minConfidence,
+          lowConfidenceAction: this.config?.lowConfidenceAction,
+          maxPayloadBytes: this.config?.maxPayloadBytes,
+        });
+
+        // Deduplicate findings between taint and detector
+        for (const df of detectorResult.findings) {
+          const duplicate = findings.some(
+            (f) => f.type === df.type && f.location === df.location,
+          );
+          if (!duplicate) {
+            findings.push(df);
           }
         }
       }

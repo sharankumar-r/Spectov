@@ -1,0 +1,53 @@
+{
+  "fixtureVersion": "detector.v1",
+  "runTimestamp": "2026-11-27T09:58:30.274Z",
+  "totalCases": 240,
+  "confusionMatrix": {
+    "tp": {
+      "count": 120,
+      "formula": "120 / 120 positive targets detected"
+    },
+    "fn": {
+      "count": 0,
+      "formula": "0 / 120 positive targets missed"
+    },
+    "tn": {
+      "count": 120,
+      "formula": "120 / 120 negative cases cleared"
+    },
+    "fp": {
+      "count": 0,
+      "formula": "0 / 120 false alarms"
+    }
+  },
+  "metrics": {
+    "precision": {
+      "value": 1,
+      "percentage": "100.00%",
+      "numerator": 120,
+      "denominator": 120,
+      "formula": "TP / (TP + FP)"
+    },
+    "recall": {
+      "value": 1,
+      "percentage": "100.00%",
+      "numerator": 120,
+      "denominator": 120,
+      "formula": "TP / (TP + FN)"
+    },
+    "f1Score": {
+      "value": 1,
+      "percentage": "100.00%",
+      "formula": "2 * (Precision * Recall) / (Precision + Recall)"
+    },
+    "falsePositiveRate": {
+      "value": 0,
+      "percentage": "0.00%",
+      "numerator": 0,
+      "denominator": 120,
+      "formula": "FP / (FP + TN)"
+    }
+  },
+  "falsePositiveCases": [],
+  "falseNegativeCases": []
+}
