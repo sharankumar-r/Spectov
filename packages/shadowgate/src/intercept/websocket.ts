@@ -22,10 +22,12 @@ export function interceptWebSocket(): void {
     let bytes = 0;
     let inspectable: 'yes' | 'partial' | 'no' = 'yes';
 
+    let segments = undefined;
     if (typeof data === 'string') {
       bytes = data.length;
       const parsed = parseOutgoingPayload(data, destination);
       inspectable = parsed.inspectable;
+      segments = parsed.segments;
     } else if (data instanceof ArrayBuffer || ArrayBuffer.isView(data)) {
       bytes = data.byteLength;
       inspectable = 'no'; // Binary frames are uninspectable
@@ -45,6 +47,7 @@ export function interceptWebSocket(): void {
       bytesAfter: bytes,
       overheadMs: overhead,
       inspectable,
+      segments,
     });
 
     return originalWebSocketSend!.call(this, data);

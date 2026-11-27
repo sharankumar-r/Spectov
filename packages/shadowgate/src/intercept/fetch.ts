@@ -48,6 +48,7 @@ export function interceptFetch(): void {
       bytesAfter: parsed.totalBytes,
       overheadMs: overhead,
       inspectable: parsed.inspectable,
+      segments: parsed.segments,
     });
 
     if (isRequest) {

@@ -79,6 +79,20 @@ The following are prohibited by the working rules and threat model:
 
 ---
 
+## Phase 3 Execution Plan (Value-Taint Engine & Local Fingerprints)
+1. [x] Author failing tests first: `encoders.test.ts`, `ahocorasick.property.test.ts`, `store.test.ts`, `capture.test.ts`, and `scanner.test.ts` (observed 23 failures across 5 test suites).
+2. [x] Implement `packages/shadowgate/src/taint/encoders.ts`: raw, trimmed, lowercase, uppercase, stripped, digits, E.164 phone, URL-encoded, form-encoded, base64, base64url, SHA-256 normalized (Meta's jsmith vector verified: `6e3913852f512d76acff15d1e402c7502a5bbe6101745a7120a2a4833ebd2350`), SHA-256 raw, SHA-1, and custom transform chains.
+3. [x] Implement `packages/shadowgate/src/taint/fingerprint.ts`: ephemeral volatile WebCrypto HMAC-SHA256 key generation and signing for session correlation with zero dictionary attack exposure.
+4. [x] Implement `packages/shadowgate/src/taint/ahocorasick.ts`: textbook linear-time Aho-Corasick automaton with BFS failure transitions, output sets, and case-insensitive hex support verified by fast-check property testing.
+5. [x] Implement `packages/shadowgate/src/taint/store.ts`: ephemeral in-memory store with TTL expiry, maxFingerprints LRU eviction, per-value bounds, and field update replacement.
+6. [x] Implement `packages/shadowgate/src/taint/capture.ts`: bounded DOM input observation for sensitive types, autocomplete, and common name patterns, with debounced (150ms) capture and MutationObserver.
+7. [x] Wire taint scanner into interception layer in monitor mode: segments scanned via Aho-Corasick; findings recorded in EgressEvent ledger without modifying outbound bytes.
+8. [x] Benchmark performance: measured median scan time of **0.179 ms** for a 10 KB payload against 200 fingerprints (well below the 2.0 ms threshold).
+9. [x] Update `docs/COVERAGE.md` with Supported Transformations & Value-Taint Matrix and cryptographic boundary documentation.
+10. [x] Pass full verification gate: `pnpm verify` exits 0.
+
+---
+
 ## CI / Verification Output Log
 
 ```text

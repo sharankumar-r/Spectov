@@ -37,3 +37,36 @@ The following transports operate outside the DOM/window JavaScript execution con
 - **Server-Side Redirects (HTTP 301/302/303/307/308)**: When an endpoint responds with an HTTP redirect, the browser's native network stack follows the `Location` header transparently without re-invoking `window.fetch` or `XMLHttpRequest.prototype.open`.
 - **Limitation**: If a permitted first-party endpoint issues a 302 redirecting to a hostile third-party tracker with query parameters intact, browser-level script interception cannot intercept the subsequent hop.
 - **Mitigation & Positioning**: As stated in [`docs/THREAT_MODEL.md`](file:///d:/Spectov/Spectov/docs/THREAT_MODEL.md), ShadowGate secures client-side egress originating from the page runtime; first-party servers must enforce appropriate back-end redirect validation.
+
+---
+
+## 4. Supported Transformations & Value-Taint Matrix (Phase 3)
+
+ShadowGate implements bounded, ahead-of-time transformation-aware string matching using a single-pass Aho-Corasick automaton. Protected values captured at the input boundary are recognized in outgoing payloads across raw, normalized, and explicitly supported transformed forms.
+
+| Transformation | Category | Status | Notes & Matching Guarantees | Test Spec Reference |
+| :--- | :--- | :--- | :--- | :--- |
+| `raw` | Identity | **Supported** | Exact verbatim input value | [`encoders.test.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/test/taint/encoders.test.ts) |
+| `trimmed` | Normalization | **Supported** | Strips leading and trailing whitespace | [`encoders.test.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/test/taint/encoders.test.ts) |
+| `lowercase` | Normalization | **Supported** | Case-insensitive match for case-agnostic egress | [`encoders.test.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/test/taint/encoders.test.ts) |
+| `uppercase` | Normalization | **Supported** | Uppercase variant matching | [`encoders.test.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/test/taint/encoders.test.ts) |
+| `stripped` | Normalization | **Supported** | Strips whitespace, dashes, punctuation, delimiters | [`encoders.test.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/test/taint/encoders.test.ts) |
+| `digits` | Extraction | **Supported** | Extracts digits only (phones, payment cards, national IDs) | [`encoders.test.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/test/taint/encoders.test.ts) |
+| `e164` | Formatting | **Supported** | Formats 10-digit phones as `+91XXXXXXXXXX` and `91XXXXXXXXXX` | [`encoders.test.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/test/taint/encoders.test.ts) |
+| `urlenc` | Encoding | **Supported** | Standard `encodeURIComponent` URL query parameters | [`encoders.test.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/test/taint/encoders.test.ts)<br>[`scanner.test.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/test/taint/scanner.test.ts) |
+| `form` | Encoding | **Supported** | `application/x-www-form-urlencoded` (`+` for spaces) | [`encoders.test.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/test/taint/encoders.test.ts)<br>[`scanner.test.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/test/taint/scanner.test.ts) |
+| `base64` | Encoding | **Supported** | Standard Base64 string representations | [`encoders.test.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/test/taint/encoders.test.ts)<br>[`scanner.test.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/test/taint/scanner.test.ts) |
+| `base64url` | Encoding | **Supported** | URL-safe Base64 (`-`, `_`, stripped padding `=`) | [`encoders.test.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/test/taint/encoders.test.ts) |
+| `sha256_normalized` | Cryptographic Hash | **Supported** | Unsalted SHA-256 of lowercase/trimmed token (Meta/Google ad pixel standard) | [`encoders.test.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/test/taint/encoders.test.ts)<br>[`scanner.test.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/test/taint/scanner.test.ts) |
+| `sha256_raw` | Cryptographic Hash | **Supported** | Unsalted SHA-256 of verbatim token | [`encoders.test.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/test/taint/encoders.test.ts) |
+| `sha1` | Cryptographic Hash | **Supported** | Unsalted SHA-1 hex digest | [`encoders.test.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/test/taint/encoders.test.ts) |
+| `custom` | Application Pipeline | **Supported** | Site-owner registered transform chains executed in declared order | [`encoders.test.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/test/taint/encoders.test.ts) |
+| `random_salted_hash` | Cryptography | **Unsupported** | Mathematically irreversible without knowledge of the salt. Never claimed as detected. | [`scanner.test.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/test/taint/scanner.test.ts) |
+| `keyed_hmac` | Cryptography | **Unsupported** | Keyed HMACs with unknown secret keys are pseudorandom. Never claimed as detected. | [`docs/THREAT_MODEL.md`](file:///d:/Spectov/Spectov/docs/THREAT_MODEL.md) |
+| `client_encryption` | Cryptography | **Unsupported** | Public-key or AES-GCM ciphertexts are indistinguishable from noise. Reported `inspectable: 'no'`. | [`scanner.test.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/test/taint/scanner.test.ts) |
+
+### Cryptographic Boundary & Threat Model Limits
+
+1. **No Arbitrary Hash Inversion**: ShadowGate does **not** claim to reverse arbitrary cryptographic one-way hashes. Detection operates by forward-computing unsalted SHA-256/SHA-1 digests of observed input tokens ahead-of-time in volatile memory and matching their hex signatures in egress traffic.
+2. **Salted Hashes and Keyed HMACs**: Third-party trackers utilizing private random salts or server-held secret keys produce cryptographically irreversible digests that cannot be correlated without key disclosure. ShadowGate explicitly reports these as undetected, without false-positive claims.
+3. **Ephemeral In-Memory HMAC Identifiers**: Plain unsalted hashes of emails or phone numbers can be dictionary-attacked. To prevent persistent fingerprinting across browsing sessions, ShadowGate generates a volatile random-key WebCrypto HMAC key on session startup. This key is never stored, persisted, or exported.

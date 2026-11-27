@@ -23,6 +23,7 @@ function recordImageEgress(url: string) {
     bytesAfter: url ? url.length : 0,
     overheadMs: overhead,
     inspectable: parsed.inspectable,
+    segments: parsed.segments,
   });
 }
 

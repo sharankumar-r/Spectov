@@ -3,6 +3,7 @@ import {
   type SensitiveType,
   type EgressEvent,
   type ReceiptSummary,
+  type Finding,
   validateConfig,
   createEgressEvent,
 } from './schema.js';
@@ -15,6 +16,8 @@ import './intercept/image.js';
 import './intercept/websocket.js';
 import './intercept/form.js';
 import { TaintStore } from './taint/store.js';
+import { observeSensitiveInputs } from './taint/capture.js';
+import type { MatchResult } from './taint/ahocorasick.js';
 import { AuditLedger } from './ledger/ledger.js';
 import { generateReceipt } from './ledger/receipt.js';
 import { EgressPanel } from './ui/panel.js';
@@ -35,6 +38,7 @@ class ShadowGateInstance {
   private initialized = false;
   private enabled = false;
   private registeredSelectors = new Set<string>();
+  private observerCleanup: (() => void) | null = null;
 
   public init(config: ShadowGateConfig): void {
     const validated = validateConfig(config);
@@ -49,6 +53,28 @@ class ShadowGateInstance {
       for (const sel of this.config.sensitiveFieldSelectors) {
         this.registeredSelectors.add(sel);
       }
+    }
+
+    // Initialize in-memory taint store with configuration
+    this.taintStore = new TaintStore({
+      fingerprintTtlMs: this.config.fingerprintTtlMs,
+      maxFingerprints: this.config.maxFingerprints,
+      hashes: this.config.transforms?.hashes ?? true,
+      maxPerValueBytes: 1024,
+    });
+    void this.taintStore.init();
+
+    // Observe sensitive DOM inputs
+    if (typeof document !== 'undefined') {
+      if (this.observerCleanup) {
+        this.observerCleanup();
+      }
+      this.observerCleanup = observeSensitiveInputs({
+        sensitiveFieldSelectors: Array.from(this.registeredSelectors),
+        onCapture: (value, type, fieldId) => {
+          void this.taintStore.updateField(fieldId, value, type);
+        },
+      });
     }
 
     // Set up central interception handler for audit ledger
@@ -80,11 +106,28 @@ class ShadowGateInstance {
           ? 'monitor_mode'
           : 'rule_match';
 
+      // Scan all payload segments for taint matches
+      const findings: Finding[] = [];
+      if (event.segments && event.segments.length > 0) {
+        for (const segment of event.segments) {
+          const matches = this.taintStore.scan(segment.text);
+          for (const match of matches) {
+            findings.push({
+              type: match.type,
+              via: 'taint',
+              encoding: match.encoding,
+              location: segment.location,
+              confidence: 1.0,
+            });
+          }
+        }
+      }
+
       const egressEvent = createEgressEvent({
         channel: event.channel,
         destination: event.destination,
         origin,
-        findings: [],
+        findings,
         action,
         reason,
         bytesBefore: event.bytesBefore,
@@ -113,8 +156,12 @@ class ShadowGateInstance {
     this.registeredSelectors.add(selector);
   }
 
-  public taint(value: string, type: SensitiveType): void {
-    this.taintStore.taint(value, type);
+  public async taint(value: string, type: SensitiveType): Promise<void> {
+    await this.taintStore.taint(value, type);
+  }
+
+  public scanTaint(payload: string): MatchResult[] {
+    return this.taintStore.scan(payload);
   }
 
   public getStatus(): object {
@@ -149,6 +196,11 @@ class ShadowGateInstance {
   }
 
   public destroy(): void {
+    if (this.observerCleanup) {
+      this.observerCleanup();
+      this.observerCleanup = null;
+    }
+
     setInterceptionHandler(null);
     globalChannelRegistry.uninstallAll();
 

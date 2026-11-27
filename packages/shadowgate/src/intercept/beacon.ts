@@ -31,9 +31,9 @@ export function interceptBeacon(): void {
       data
         .text()
         .then((text) => {
-          const _parsed = isSupported
+          const parsed = isSupported
             ? parseOutgoingPayload(text, destination)
-            : { totalBytes: data.size, inspectable: 'no' as const };
+            : { totalBytes: data.size, inspectable: 'no' as const, segments: [] };
           recordInterception({
             channel: 'beacon',
             destination: cleanDestination,
@@ -41,6 +41,7 @@ export function interceptBeacon(): void {
             bytesAfter: data.size,
             overheadMs: Math.max(0, performance.now() - start),
             inspectable: isSupported ? 'yes' : 'no',
+            segments: parsed.segments,
           });
         })
         .catch(() => {
@@ -64,6 +65,7 @@ export function interceptBeacon(): void {
         bytesAfter: parsed.totalBytes,
         overheadMs: overhead,
         inspectable: parsed.inspectable,
+        segments: parsed.segments,
       });
     }
 

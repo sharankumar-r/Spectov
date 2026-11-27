@@ -39,6 +39,7 @@ function handleFormSubmit(form: HTMLFormElement): void {
     bytesAfter: bytes,
     overheadMs: overhead,
     inspectable: parsed.inspectable,
+    segments: parsed.segments,
   });
 }
 

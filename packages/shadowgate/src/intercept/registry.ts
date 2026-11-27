@@ -1,4 +1,5 @@
 import type { Channel } from '../schema.js';
+import type { ScannableSegment } from '../payload/parse.js';
 
 export interface InterceptionEvent {
   channel: Channel;
@@ -7,6 +8,7 @@ export interface InterceptionEvent {
   bytesAfter: number;
   overheadMs: number;
   inspectable: 'yes' | 'partial' | 'no';
+  segments?: ScannableSegment[];
 }
 
 export type InterceptionHandler = (event: InterceptionEvent) => void;

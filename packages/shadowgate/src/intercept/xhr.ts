@@ -72,6 +72,7 @@ export function interceptXHR(): void {
       bytesAfter: parsed.totalBytes,
       overheadMs: overhead,
       inspectable: parsed.inspectable,
+      segments: parsed.segments,
     });
 
     return originalSend!.apply(this, args);

@@ -51,14 +51,35 @@ describe('Audit Serializer Property-Based Testing', () => {
           const serialized = serializeEgressEvent(event);
 
           // Invariant: The raw secret must NEVER appear anywhere in the serialized audit string
-          // (Unless the secret is a trivial substring that matches fixed schema keywords like "fetch" or "allow")
-          if (
-            secret.length >= 3 &&
-            !serialized.includes(`"${secret}"`) &&
-            !['fetch', 'allow', 'drop', 'block', 'redact', 'taint', 'yes', 'no'].includes(
-              secret.toLowerCase(),
-            )
-          ) {
+          // (Unless the secret is a trivial substring that matches fixed schema keywords or test constants)
+          const fixedConstants = [
+            'fetch',
+            'xhr',
+            'beacon',
+            'image',
+            'websocket',
+            'form',
+            'allow',
+            'redact',
+            'generalise',
+            'drop',
+            'block',
+            'log_only',
+            'taint',
+            'yes',
+            'no',
+            'partial',
+            'https://thirdparty-tracker.example.com/log',
+            'https://mysite.example.com',
+            'query.param',
+            'action enforced for',
+          ];
+
+          const isBoilerplateSubstring = fixedConstants.some((c) =>
+            c.toLowerCase().includes(secret.toLowerCase()),
+          );
+
+          if (secret.length >= 3 && !isBoilerplateSubstring) {
             expect(serialized).not.toContain(secret);
           }
 
