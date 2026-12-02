@@ -21,9 +21,6 @@ async function waitForUrl(url: string, timeoutMs = 15000): Promise<void> {
 export default async function globalSetup() {
   console.log('[e2e/globalSetup] Starting Mock Collector (port 4400) and Demo App (port 3000)...');
 
-  // Ensure Playwright browsers path
-  process.env.PLAYWRIGHT_BROWSERS_PATH =
-    process.env.PLAYWRIGHT_BROWSERS_PATH || 'D:\\ms-playwright';
 
   const isWindows = process.platform === 'win32';
   const pnpmCmd = isWindows ? 'pnpm.cmd' : 'pnpm';
@@ -46,9 +43,17 @@ export default async function globalSetup() {
     env: { ...process.env },
   });
 
+  // 3. Spawn ShadowGate Console
+  const consoleProcess: ChildProcess = spawn(pnpmCmd, ['--filter', '@shadowgate/console', 'dev'], {
+    stdio: 'pipe',
+    shell: true,
+    env: { ...process.env },
+  });
+
   const pids = {
     collectorPid: collectorProcess.pid,
     carenowPid: carenowProcess.pid,
+    consolePid: consoleProcess.pid,
   };
   writeFileSync(PIDS_FILE, JSON.stringify(pids), 'utf-8');
 
@@ -56,6 +61,7 @@ export default async function globalSetup() {
   await Promise.all([
     waitForUrl('http://127.0.0.1:4400/__health'),
     waitForUrl('http://127.0.0.1:3000/blank.html'),
+    waitForUrl('http://127.0.0.1:3001/'),
   ]);
 
   console.log('[e2e/globalSetup] Both servers started and ready.');

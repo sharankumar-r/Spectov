@@ -24,6 +24,7 @@ export default async function globalTeardown() {
       const pids = JSON.parse(readFileSync(PIDS_FILE, 'utf-8'));
       killPid(pids.collectorPid);
       killPid(pids.carenowPid);
+      killPid(pids.consolePid);
       unlinkSync(PIDS_FILE);
     } catch {
       // ignore

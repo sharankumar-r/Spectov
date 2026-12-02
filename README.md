@@ -76,7 +76,7 @@ Prerequisites: Node 20+, pnpm 9+
 # 1. Install pinned workspace dependencies
 pnpm install
 
-# 2. Run CareNow demo + local mock collector together
+# 2. Run the CareNow demo (:3000), local mock collector (:4400) and ShadowGate console (:3001) together
 pnpm dev
 
 # 3. Build ESM/IIFE SDK bundle + static CareNow bundle
@@ -92,6 +92,11 @@ pnpm bench
 # 6. Run Firefox Playwright protection E2E test
 pnpm e2e:firefox
 ```
+
+### ShadowGate Console (`apps/console`)
+A dark operations console at `http://127.0.0.1:3001` with Command Centre, Live Egress, Taint Explorer, Destinations, Privacy Ledger, Policies, Detection, Configuration, ShadowBench, Test Scenarios, Reports, SDK Integration, Documentation and Settings. Protected CareNow pages act as sensors: they forward ShadowGate's metadata-only audit events and a value-free taint summary to the collector's control plane (`/__ledger`, `/__sensor`, `/__stream`), and they apply policies that are published from the console (`/__config`) after checking them against the SDK schema. The console never receives raw values.
+
+The CareNow demo is a 5-step booking flow: patient, appointment, health, review and confirmation. The confirmation page reads the collector's records back to show what each vendor received, with values masked. It can also run a side-by-side OFF vs ON comparison that uses the collector records as the source of truth.
 
 ### Demo Vendor & Static Deployment Notes
 - **CareNow Demo (`apps/carenow`)**: Uses GA-style analytics, an explicitly labelled **Ad Pixel STUB** mimicking SHA-256 advanced matching (`/tr?ev=Lead&em=...&ph=...`), `rrweb` snapshots every 2s (`/replay`), and `@sentry/browser` configured with a localhost `transport` option (`/sentry/envelope`) targeting `http://127.0.0.1:4400` (`apps/collector`) with zero external network traffic.

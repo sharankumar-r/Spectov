@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "pnpm --filter ./packages/* run build && pnpm --filter @shadowgate/carenow run build",
+    "build": "pnpm --filter ./packages/* run build && pnpm --filter @shadowgate/carenow --filter @shadowgate/console run build",
     "dev": "tsx scripts/dev.ts",
     "typecheck": "tsc --build",
     "lint": "eslint .",
@@ -12,11 +12,11 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "e2e": "playwright test",
-    "e2e:firefox": "tsx -e \"import { spawnSync } from 'node:child_process'; const r = spawnSync('pnpm', ['exec', 'playwright', 'test', 'e2e/enforcement.spec.ts', '--project=firefox'], { stdio: 'inherit', shell: true, env: { ...process.env, SG_FIREFOX: '1', PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH || 'D:\\\\ms-playwright' } }); process.exit(r.status ?? 1);\"",
+    "e2e:firefox": "tsx -e \"import { spawnSync } from 'node:child_process'; const r = spawnSync('pnpm', ['exec', 'playwright', 'test', 'e2e/enforcement.spec.ts', '--project=firefox'], { stdio: 'inherit', shell: true, env: { ...process.env, SG_FIREFOX: '1' } }); process.exit(r.status ?? 1);\"",
     "bench": "tsx bench/shadowbench/src/run-bench.ts",
     "bench:smoke": "node ./bench/shadowbench/smoke.js",
     "detector:metrics": "tsx scripts/detector-metrics.ts",
-    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm e2e && pnpm bench:smoke"
+    "verify": "pnpm build && pnpm typecheck && pnpm lint && pnpm test && pnpm e2e && pnpm bench:smoke"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.10.1",
