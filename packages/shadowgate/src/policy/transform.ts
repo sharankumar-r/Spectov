@@ -375,10 +375,13 @@ function transformStringBody(
     }
   }
 
-  // Plain text / malformed JSON fallback
+  // Plain text / malformed JSON fallback (apply longest matched spans first)
+  const sortedActions = [...bodyActions].sort(
+    (a, b) => (b.matchedValue?.length ?? 0) - (a.matchedValue?.length ?? 0),
+  );
   let out = text;
   let bodyModified = false;
-  for (const fa of bodyActions) {
+  for (const fa of sortedActions) {
     const next = replaceMatchedInString(out, fa);
     if (next !== out) {
       out = next;

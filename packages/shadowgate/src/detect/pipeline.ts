@@ -107,8 +107,11 @@ export function runDetectorPipeline(
         continue;
       }
 
-      // Suppress false alarms on timestamps being mistaken for payment cards
-      if (isTimestampLocation && (match.type === 'CARD' || match.type === 'DOB')) {
+      // Suppress false alarms on timestamps being mistaken for payment cards, DOB, or phone numbers
+      if (
+        isTimestampLocation &&
+        (match.type === 'CARD' || match.type === 'DOB' || match.type === 'PHONE_IN')
+      ) {
         continue;
       }
 

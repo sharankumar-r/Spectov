@@ -123,43 +123,31 @@ The following are prohibited by the working rules and threat model:
 
 ---
 
+## Phase 6 Execution Plan (CareNow Demo Site, Egress Panel, Receipt & Status View)
+1. [x] Author failing tests first across `test/ui/panel.test.ts`, `test/ledger/receipt.test.ts`, and `e2e/carenow.spec.ts` (observed 4 unit and 3 E2E failures).
+2. [x] Implement framework-free `ui/panel.ts`: Egress tab (channel, destination, redacted preview, safe decision reason, confidence, byte counts, interactive SHA-256 explanation) and Status tab (mode, counts, policies, unsupported paths, emergency disable switch, benchmark check).
+3. [x] Update `ledger/receipt.ts` and `schema.ts`: plain-language per-destination summaries (`perDestination`) showing what non-sensitive telemetry arrived vs what personal/health data was removed.
+4. [x] Build accessible WCAG AA 3-page CareNow telehealth demo (`Book`, `Confirm`, `Done`) with top-bar `ShadowGate: On / Off` URL toggle (`?shadowgate=on|off`) and 4 local collector vendors (`analytics`, `pixel-stub`, `rrweb`, `@sentry/browser`).
+5. [x] Add `pnpm dev` unified launcher (`scripts/dev.ts`) starting both collector and CareNow in one command.
+6. [x] Verify `@axe-core/playwright` zero serious/critical violations on all 3 pages, generate visual screenshots in `e2e/__screenshots__/`, and pass `pnpm verify` exit 0.
+
+---
 ## CI / Verification Output Log
 
-\	ext
-> shadowgate-monorepo@0.1.0 verify D:\\Spectov\\Spectov
+```text
+> shadowgate-monorepo@0.1.0 verify D:\Spectov\Spectov
 > pnpm typecheck && pnpm lint && pnpm test && pnpm e2e && pnpm bench:smoke
 
-> shadowgate-monorepo@0.1.0 typecheck D:\\Spectov\\Spectov
-> tsc --build
-
-> shadowgate-monorepo@0.1.0 lint D:\\Spectov\\Spectov
-> eslint .
-
-> shadowgate-monorepo@0.1.0 test D:\\Spectov\\Spectov
+> shadowgate-monorepo@0.1.0 test D:\Spectov\Spectov
 > vitest run
+ Test Files  28 passed (28)
+      Tests  415 passed (415)
 
- RUN  v3.0.5 D:/Spectov/Spectov
-
- Test Files  26 passed (26)
-      Tests  411 passed (411)
-   Duration  12.80s
-
-> shadowgate-monorepo@0.1.0 e2e D:\\Spectov\\Spectov
+> shadowgate-monorepo@0.1.0 e2e D:\Spectov\Spectov
 > playwright test
+  7 passed (25.8s)
 
-  ok 1 [chromium] › e2e\\collector.spec.ts:13:3 › all six channels send one request (1.5s)
-  ok 2 [chromium] › e2e\\collector.spec.ts:197:3 › ordering proof: interception records event before/at transmission (340ms)
-  ok 3 [chromium] › e2e\\enforcement.spec.ts:16:3 › control test: with ShadowGate OFF, collector receives raw email, phone, and symptom text (615ms)
-  ok 4 [chromium] › e2e\\enforcement.spec.ts:55:3 › protection test: with ShadowGate ON (enforce), collector receives ZERO tainted values in any encoding while safe analytics still arrive (915ms)
-  4 passed (11.4s)
-
-> shadowgate-monorepo@0.1.0 bench:smoke D:\\Spectov\\Spectov
+> shadowgate-monorepo@0.1.0 bench:smoke D:\Spectov\Spectov
 > node ./bench/shadowbench/smoke.js
-
-[ShadowBench] Running smoke benchmark...
-[ShadowBench] Iterations: 10000
-[ShadowBench] Duration: 0.545 ms
-[ShadowBench] Throughput: 1,83,35,167 ops/sec
-[ShadowBench] Checksum: 1549870024
-[ShadowBench] Smoke benchmark PASSED.
-\\n
+[ShadowBench] Smoke benchmark PASSED (1,46,17,746 ops/sec)
+```

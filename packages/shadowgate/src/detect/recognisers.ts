@@ -302,8 +302,8 @@ export function scanTextRecognisers(text: string): RecogniserMatch[] {
     if (rec) matches.push(rec);
   }
 
-  // 8. Phone numbers (+91 / 0 followed by 10 digits)
-  const phoneRegex = /(?:\+91[\s.-]?|91[\s.-]?|0)?[6-9]\d{4}[\s.-]?\d{5}\b/g;
+  // 8. Phone numbers (+91 / 0 followed by 10 digits; never inside longer numeric timestamps/IDs)
+  const phoneRegex = /(?<![0-9A-Za-z])(?:\+91[\s.-]?|91[\s.-]?|0)?[6-9]\d{4}[\s.-]?\d{5}\b/g;
   let phoneM: RegExpExecArray | null;
   while ((phoneM = phoneRegex.exec(text)) !== null) {
     const rec = recognisePhoneIN(phoneM[0]);

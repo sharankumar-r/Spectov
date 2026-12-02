@@ -6,6 +6,7 @@
  * Network replay batches remain protected by ShadowGate's fetch/xhr/beacon interceptors.
  */
 import { scanDeterministicRecognisers } from '../detect/recognisers.js';
+import { detectFieldType } from '../taint/capture.js';
 import { ShadowGate } from '../index.js';
 import type { SensitiveType } from '../schema.js';
 
@@ -50,17 +51,17 @@ export function createRrwebMaskInputFn(
   return (text: string, element?: HTMLElement | null): string => {
     if (!text) return text;
 
-    // Inspect DOM element metadata first (passwords or explicit sensitive attributes)
-    if (element && 'type' in element) {
-      const inputType = ((element as HTMLInputElement).type || '').toLowerCase();
-      if (inputType === 'password') {
-        return '[REDACTED:PASSWORD]';
+    // Inspect DOM element metadata first (passwords, email, tel, autocomplete, sensitive field patterns)
+    if (element) {
+      const detectedType = detectFieldType(element);
+      if (detectedType) {
+        return `[REDACTED:${detectedType}]`;
       }
-      if (inputType === 'email') {
-        return '[REDACTED:EMAIL]';
-      }
-      if (inputType === 'tel') {
-        return '[REDACTED:PHONE_IN]';
+      if ('type' in element) {
+        const inputType = ((element as HTMLInputElement).type || '').toLowerCase();
+        if (inputType === 'password') return '[REDACTED:PASSWORD]';
+        if (inputType === 'email') return '[REDACTED:EMAIL]';
+        if (inputType === 'tel') return '[REDACTED:PHONE_IN]';
       }
     }
 

@@ -74,12 +74,12 @@ export function detectFieldType(
   const placeholder = el.getAttribute('placeholder') || '';
   const identifier = `${el.name || ''} ${el.id || ''} ${placeholder}`.toLowerCase();
 
-  if (/\bemail\b/.test(identifier)) return 'EMAIL';
+  if (/\b(emails?)\b/.test(identifier)) return 'EMAIL';
   if (/\b(phone|mobile|telephone)\b/.test(identifier)) return 'PHONE_IN';
   if (/\baadhaar\b/.test(identifier)) return 'AADHAAR';
   if (/\bpan\b|pancard/.test(identifier)) return 'PAN';
   if (/\b(dob|birth|bday)\b/.test(identifier)) return 'DOB';
-  if (/\b(symptom|diagnosis|medical|health|condition|treatment)\b/.test(identifier)) {
+  if (/\b(symptoms?|diagnos[ei]s|medical|health|condition|treatment)\b/.test(identifier)) {
     return 'HEALTH';
   }
 

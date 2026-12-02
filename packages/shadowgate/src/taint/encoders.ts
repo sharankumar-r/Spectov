@@ -144,6 +144,15 @@ export async function generateVariants(
       const sha256Raw = await computeSha256Hex(value);
       addVariant(sha256Raw, 'sha256_raw');
 
+      // Normalized digits-only & E.164 phone SHA-256 (Meta/TikTok phone hashing normalises to digits only)
+      if (type === 'PHONE_IN' && digitsOnly.length >= 10) {
+        addVariant(await computeSha256Hex(digitsOnly), 'sha256_normalized');
+        if (digitsOnly.length === 10) {
+          addVariant(await computeSha256Hex(`91${digitsOnly}`), 'sha256_normalized');
+          addVariant(await computeSha256Hex(`+91${digitsOnly}`), 'sha256_normalized');
+        }
+      }
+
       // SHA-1 hex
       const sha1 = await computeSha1Hex(lower);
       addVariant(sha1, 'sha1');

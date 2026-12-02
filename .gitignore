@@ -8,6 +8,7 @@ coverage
 collector.jsonl
 test-results
 playwright-report
+e2e/__screenshots__
 blob-report
 *.tsbuildinfo
 .e2e-pids.json

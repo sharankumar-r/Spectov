@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "pnpm --filter ./packages/* run build",
+    "dev": "tsx scripts/dev.ts",
     "typecheck": "tsc --build",
     "lint": "eslint .",
     "format": "prettier --write .",

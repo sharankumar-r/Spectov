@@ -9,9 +9,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@sentry/browser": "^11.22.0",
     "@shadowgate/sdk": "workspace:^",
     "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react-dom": "18.3.1",
+    "rrweb": "^2.3.1"
   },
   "devDependencies": {
     "@types/react": "18.3.18",

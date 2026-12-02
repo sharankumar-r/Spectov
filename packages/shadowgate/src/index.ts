@@ -199,7 +199,12 @@ class ShadowGateInstance {
           modifiedUrl = transformed.url;
           modifiedBody = transformed.body;
           if (modified) {
-            bytesAfter = computeBodyByteLength(modifiedBody, event.bytesAfter);
+            bytesAfter =
+              modifiedBody !== undefined && modifiedBody !== null
+                ? computeBodyByteLength(modifiedBody, event.bytesAfter)
+                : modifiedUrl !== undefined
+                  ? modifiedUrl.length
+                  : event.bytesAfter;
           }
         }
 
@@ -217,6 +222,7 @@ class ShadowGateInstance {
           inspectable: event.inspectable,
         });
         this.auditLedger.record(egressEvent);
+        this.panel.refresh();
 
         return {
           action: evaluated.overallAction,
@@ -247,6 +253,7 @@ class ShadowGateInstance {
           inspectable: 'no',
         });
         this.auditLedger.record(errEvent);
+        this.panel.refresh();
 
         return {
           action: failAction,
@@ -261,13 +268,23 @@ class ShadowGateInstance {
       globalChannelRegistry.installAll();
     }
 
-    if (this.config.panel) {
-      this.panel.mount();
-    }
+    this.panel.setProvider({
+      getEvents: () => this.auditLedger.getEvents(),
+      getStatus: () => this.getStatus() as any,
+      getPolicies: () => this.config?.policies ?? [],
+      onEmergencyDisable: () => this.disable(),
+      onEmergencyEnable: () => this.enable(),
+    });
 
     this.initialized = true;
     this.enabled = true;
     setEnforcementActive(this.config.mode === 'enforce');
+
+    if (this.config.panel) {
+      this.panel.mount();
+    } else {
+      this.panel.unmount();
+    }
   }
 
   public registerField(selector: string, _options?: object): void {
@@ -295,6 +312,7 @@ class ShadowGateInstance {
       disabled: !this.enabled,
       policyState,
       mode: this.config?.mode ?? 'uninitialized',
+      panelMounted: this.panel.isMounted(),
       registeredSelectors: Array.from(this.registeredSelectors),
       policyCount: this.config?.policies.length ?? 0,
     };
@@ -303,12 +321,14 @@ class ShadowGateInstance {
   public disable(): void {
     this.enabled = false;
     setEnforcementActive(false);
+    this.panel.refresh();
   }
 
   public enable(): void {
     if (this.initialized) {
       this.enabled = true;
       setEnforcementActive(this.config?.mode === 'enforce');
+      this.panel.refresh();
     }
   }
 

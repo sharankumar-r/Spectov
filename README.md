@@ -43,9 +43,15 @@ Prerequisites: Node 20+, pnpm 9+
 # Install dependencies
 pnpm install
 
+# Run CareNow demo app & local collector together
+pnpm dev
+
 # Run complete verification harness (typecheck, lint, test, e2e, smoke bench)
 pnpm verify
 ```
+
+### Demo Vendor Notice
+The CareNow demo (`apps/carenow`) includes a **Pixel STUB** mimicking documented ad-pixel SHA-256 advanced-matching behavior, `rrweb` replay snapshots, GA-style analytics, and `@sentry/browser` with a localhost `transport` option—all reporting strictly to `http://127.0.0.1:4400` (`apps/collector`) with zero external third-party network calls.
 
 ---
 

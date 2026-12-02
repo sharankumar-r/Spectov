@@ -112,6 +112,14 @@ export const EgressEventSchema = z
 
 export type EgressEvent = z.infer<typeof EgressEventSchema>;
 
+export const DestinationReceiptSchema = z.object({
+  destination: z.string(),
+  label: z.string(),
+  totalRequests: z.number().nonnegative(),
+  summary: z.string(),
+});
+export type DestinationReceipt = z.infer<typeof DestinationReceiptSchema>;
+
 export const ReceiptSummarySchema = z.object({
   generatedAt: z.number(),
   origin: z.string(),
@@ -123,6 +131,7 @@ export const ReceiptSummarySchema = z.object({
     partial: z.number().nonnegative(),
     no: z.number().nonnegative(),
   }),
+  perDestination: z.array(DestinationReceiptSchema).optional(),
 });
 export type ReceiptSummary = z.infer<typeof ReceiptSummarySchema>;
 
