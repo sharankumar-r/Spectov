@@ -4,6 +4,7 @@
     { "path": "./packages/shadowgate" },
     { "path": "./apps/collector" },
     { "path": "./apps/carenow" },
+    { "path": "./apps/console" },
     { "path": "./bench/shadowbench" },
     { "path": "./e2e" }
   ]

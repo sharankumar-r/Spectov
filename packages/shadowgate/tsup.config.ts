@@ -12,7 +12,8 @@ export default defineConfig([
   {
     entry: { shadowgate: 'src/index.ts' },
     format: ['iife'],
-    globalName: 'ShadowGate',
+    // Module namespace goes on ShadowGateSDK so window.ShadowGate stays the instance (README's 3-line integration).
+    globalName: 'ShadowGateSDK',
     noExternal: ['zod'],
     outExtension() {
       return { js: '.iife.js' };

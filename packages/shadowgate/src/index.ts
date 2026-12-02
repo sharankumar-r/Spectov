@@ -21,7 +21,7 @@ import './intercept/xhr.js';
 import './intercept/image.js';
 import './intercept/websocket.js';
 import './intercept/form.js';
-import { TaintStore } from './taint/store.js';
+import { TaintStore, type TaintSummaryEntry } from './taint/store.js';
 import { observeSensitiveInputs } from './taint/capture.js';
 import type { MatchResult } from './taint/ahocorasick.js';
 import { runDetectorPipeline } from './detect/pipeline.js';
@@ -35,8 +35,14 @@ export { matchUrlPattern, isFirstPartyOrigin } from './policy/match.js';
 export { generaliseValue } from './policy/generalise.js';
 export { transformPayload, redactPayload } from './policy/transform.js';
 export { AuditLedger } from './ledger/ledger.js';
+export {
+  parseOutgoingPayload,
+  sanitizeDestination,
+  type ScannableSegment,
+  type ParsedPayload,
+} from './payload/parse.js';
 export { generateReceipt } from './ledger/receipt.js';
-export { TaintStore } from './taint/store.js';
+export { TaintStore, type TaintSummaryEntry } from './taint/store.js';
 export { globalChannelRegistry, setInterceptionHandler } from './intercept/registry.js';
 export { validateVerhoeff, generateVerhoeffCheckDigit } from './detect/verhoeff.js';
 export { validateLuhn } from './detect/luhn.js';
@@ -68,6 +74,7 @@ class ShadowGateInstance {
   private registeredSelectors = new Set<string>();
   private observerCleanup: (() => void) | null = null;
   private detectorOverride: (() => void) | null = null;
+  private listeners = new Set<(event: EgressEvent) => void>();
 
   public init(config: ShadowGateConfig): void {
     const validated = validateConfig(config);
@@ -222,6 +229,7 @@ class ShadowGateInstance {
           inspectable: event.inspectable,
         });
         this.auditLedger.record(egressEvent);
+        this.notify(egressEvent);
         this.panel.refresh();
 
         return {
@@ -253,6 +261,7 @@ class ShadowGateInstance {
           inspectable: 'no',
         });
         this.auditLedger.record(errEvent);
+        this.notify(errEvent);
         this.panel.refresh();
 
         return {
@@ -330,6 +339,32 @@ class ShadowGateInstance {
       setEnforcementActive(this.config?.mode === 'enforce');
       this.panel.refresh();
     }
+  }
+
+  /**
+   * Subscribe to audit events as they are recorded. Listeners receive the same metadata-only
+   * EgressEvent stored in the ledger. Returns an unsubscribe function.
+   */
+  public subscribe(listener: (event: EgressEvent) => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  private notify(event: EgressEvent): void {
+    for (const listener of this.listeners) {
+      try {
+        listener(event);
+      } catch {
+        // A faulty subscriber must never affect enforcement
+      }
+    }
+  }
+
+  /** Value-free summary of observed sensitive fields and their generated variant encodings. */
+  public taintSummary(): TaintSummaryEntry[] {
+    return this.taintStore.summary();
   }
 
   public ledger(): EgressEvent[] {
