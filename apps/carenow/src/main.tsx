@@ -1,8 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom/client';
-import { ShadowGate, type ReceiptSummary } from '@shadowgate/sdk';
-import { CARENOW_SHADOWGATE_CONFIG } from './shadowgate-config.js';
+import { ShadowGate, type ReceiptSummary, type SensitiveType } from '@shadowgate/sdk';
+import './styles.css';
+import { getActiveConfig, nativeFetch, onConfigApplied } from './console-link.js';
 import {
+  COLLECTOR_BASE,
+  isBroadcastCollectorMode,
   type ConsultationFormState,
   type ReplayController,
   trackAnalyticsPageView,
@@ -11,8 +14,21 @@ import {
   startReplayRecorder,
   captureDeliberateBookingError,
 } from './vendors.js';
+import { buildProbes, summariseByVendor, type CollectorRecord, type Probe, type VendorEvidence } from './evidence.js';
+import { ComparisonView, VendorCard, leakTotals } from './evidence-view.js';
+import {
+  AppointmentStep,
+  HealthStep,
+  PatientStep,
+  ReviewStep,
+  Stepper,
+  doctorFor,
+  upcomingDates,
+  type StepIndex,
+} from './steps.js';
 
-type Step = 'book' | 'confirm' | 'done';
+const STEP_PATHS = ['patient', 'appointment', 'health', 'review', 'confirmation'];
+const CONSOLE_URL = 'http://127.0.0.1:3001/';
 
 const INITIAL_FORM: ConsultationFormState = {
   name: '',
@@ -20,416 +36,472 @@ const INITIAL_FORM: ConsultationFormState = {
   email: '',
   dob: '',
   city: '',
-  symptoms: '',
   aadhaar: '',
+  specialty: 'General medicine',
+  consultType: 'Video',
+  date: upcomingDates()[0]!.value,
+  slot: '11:00',
+  symptoms: '',
+  duration: '1–3 days',
+  medications: '',
+  allergies: '',
 };
 
+/** Form values ShadowGate should track, with the category each one is. */
+const TAINT_FIELDS: Array<[keyof ConsultationFormState, SensitiveType, string]> = [
+  ['name', 'NAME', 'Name'],
+  ['email', 'EMAIL', 'Email'],
+  ['mobile', 'PHONE_IN', 'Mobile'],
+  ['dob', 'DOB', 'Date of birth'],
+  ['aadhaar', 'AADHAAR', 'Aadhaar'],
+  ['symptoms', 'HEALTH', 'Symptoms'],
+  ['medications', 'HEALTH', 'Medications'],
+  ['allergies', 'HEALTH', 'Allergies'],
+];
+
+async function taintForm(form: ConsultationFormState): Promise<void> {
+  await Promise.all(TAINT_FIELDS.map(([k, type]) => (form[k] ? ShadowGate.taint(form[k], type) : undefined)));
+}
+
+const probeValues = (form: ConsultationFormState) => TAINT_FIELDS.map(([k, , category]) => ({ category, value: form[k] }));
+
+// Collector reads use the native fetch: they are the demo's own evidence queries, not third-party egress.
+async function collectorLastSeq(): Promise<number> {
+  const res = await nativeFetch(`${COLLECTOR_BASE}/__health`);
+  return ((await res.json()) as { lastSeq?: number }).lastSeq ?? 0;
+}
+async function collectorRecordsAfter(seq: number): Promise<CollectorRecord[]> {
+  const res = await nativeFetch(`${COLLECTOR_BASE}/__records?after=${seq}`);
+  return (await res.json()) as CollectorRecord[];
+}
+const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+
 function readInitialShadowGateState(): boolean {
-  const param = new URLSearchParams(window.location.search).get('shadowgate');
-  return param !== 'off';
+  return new URLSearchParams(window.location.search).get('shadowgate') !== 'off';
+}
+
+interface Comparison {
+  state: 'idle' | 'running' | 'done' | 'error';
+  off?: VendorEvidence[];
+  on?: VendorEvidence[];
+  pageViews?: { off: number; on: number };
+  error?: string;
 }
 
 export function App() {
-  const [step, setStep] = useState<Step>('book');
+  const [step, setStep] = useState<StepIndex>(0);
   const [shadowGateOn, setShadowGateOn] = useState<boolean>(readInitialShadowGateState);
   const [form, setForm] = useState<ConsultationFormState>(INITIAL_FORM);
-  const [bookingId, setBookingId] = useState<string>('');
+  const [consent, setConsent] = useState(false);
+  const [bookingId, setBookingId] = useState('');
   const [receipt, setReceipt] = useState<ReceiptSummary | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [evidence, setEvidence] = useState<{ vendors: VendorEvidence[]; protectedOn: boolean } | { error: string } | null>(null);
+  const [comparison, setComparison] = useState<Comparison>({ state: 'idle' });
+  const [live, setLive] = useState({ inspected: 0, cleaned: 0, blocked: 0 });
   const replayRef = useRef<ReplayController | null>(null);
+  const formRef = useRef(form);
+  formRef.current = form;
+  const headingRef = useRef<HTMLDivElement>(null);
 
-  // Manage ShadowGate + rrweb lifecycle cleanly when top-bar toggle changes
+  // Live protection counters for this page, from the SDK's own event stream
+  useEffect(
+    () =>
+      ShadowGate.subscribe((e) =>
+        setLive((c) => ({
+          inspected: c.inspected + 1,
+          cleaned: c.cleaned + (['redact', 'generalise', 'drop'].includes(e.action) && e.findings.length ? 1 : 0),
+          blocked: c.blocked + (e.action === 'block' ? 1 : 0),
+        })),
+      ),
+    [],
+  );
+
+  // A console-published config re-initialises ShadowGate, which resets taint state: re-register the form
+  useEffect(() => onConfigApplied(() => void taintForm(formRef.current)), []);
+
+  // Manage ShadowGate + rrweb lifecycle when the demo toggle changes
   useEffect(() => {
     if (shadowGateOn) {
       const st = ShadowGate.getStatus() as { initialized?: boolean };
       if (!st.initialized) {
-        ShadowGate.init(CARENOW_SHADOWGATE_CONFIG);
+        ShadowGate.init(getActiveConfig());
+        void taintForm(formRef.current);
       } else {
         ShadowGate.enable();
       }
     } else {
       ShadowGate.destroy();
     }
-
     replayRef.current?.stop();
     replayRef.current = startReplayRecorder(shadowGateOn);
-
     return () => {
       replayRef.current?.stop();
       replayRef.current = null;
     };
   }, [shadowGateOn]);
 
-  // Send analytics page_view telemetry on step transitions
+  // Analytics page_view on every step, like a real funnel
   useEffect(() => {
-    void trackAnalyticsPageView(step);
+    void trackAnalyticsPageView(STEP_PATHS[step]!);
+    headingRef.current?.querySelector('h1')?.focus();
   }, [step]);
 
-  const handleToggleShadowGate = () => {
-    const nextState = !shadowGateOn;
+  const toggleShadowGate = () => {
+    const next = !shadowGateOn;
     const url = new URL(window.location.href);
-    url.searchParams.set('shadowgate', nextState ? 'on' : 'off');
+    url.searchParams.set('shadowgate', next ? 'on' : 'off');
     window.history.replaceState({}, '', url.toString());
-    setShadowGateOn(nextState);
+    setShadowGateOn(next);
   };
 
-  const handleFieldChange = (field: keyof ConsultationFormState, value: string) => {
-    setForm((prev) => ({ ...prev, [field]: value }));
+  const change = (field: keyof ConsultationFormState, value: string) => setForm((prev) => ({ ...prev, [field]: value }));
+
+  const fireVendors = async (f: ConsultationFormState) => {
+    await Promise.allSettled([trackAnalyticsFormSubmit(f), fireAdPixelStub(f.email, f.mobile)]);
+    captureDeliberateBookingError(f);
   };
 
-  const handleBookContinue = (e: React.FormEvent) => {
-    e.preventDefault();
-    setStep('confirm');
-  };
+  const confirmBooking = async () => {
+    setBusy(true);
+    const offline = isBroadcastCollectorMode();
+    const startSeq = offline ? 0 : await collectorLastSeq().catch(() => -1);
 
-  const handleConfirmBooking = async () => {
-    // 1. Authorized first-party booking API request (falls back seamlessly in static/Vercel deployment)
-    if (window.location.hostname !== '127.0.0.1' && window.location.hostname !== 'localhost') {
-      setBookingId(`CN-${Date.now()}`);
-    } else {
+    // 1. First-party booking API (falls back in static deployments)
+    let id = `CN-${Date.now()}`;
+    if (!offline) {
       try {
-        const apiRes = await fetch('/api/book', {
+        const res = await fetch('/api/book', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            patientName: form.name,
-            city: form.city,
-            slot: 'Next Available Telehealth Slot',
-          }),
+          body: JSON.stringify({ patientName: form.name, city: form.city, specialty: form.specialty, slot: `${form.date} ${form.slot}` }),
         });
-        if (apiRes.ok) {
-          const data = (await apiRes.json()) as { bookingId?: string };
-          setBookingId(data.bookingId || `CN-${Date.now()}`);
-        } else {
-          setBookingId(`CN-${Date.now()}`);
-        }
+        if (res.ok) id = ((await res.json()) as { bookingId?: string }).bookingId ?? id;
       } catch {
-        setBookingId(`CN-${Date.now()}`);
+        // keep generated id
       }
     }
+    setBookingId(id);
 
-    // 2. Third-party vendors attempting to capture consultation form data
-    await Promise.allSettled([
-      trackAnalyticsFormSubmit(form),
-      fireAdPixelStub(form.email, form.mobile),
-    ]);
-
-    captureDeliberateBookingError(form);
+    // 2. Third-party vendors capture what they can, as they would on a real site
+    await fireVendors(form);
     await replayRef.current?.flush();
 
-    if (shadowGateOn) {
-      setReceipt(ShadowGate.receipt());
-    } else {
-      setReceipt(null);
-    }
+    setReceipt(shadowGateOn ? ShadowGate.receipt() : null);
+    setStep(4);
+    setBusy(false);
 
-    setStep('done');
+    // 3. Evidence: what the collector actually received for this booking
+    if (offline || startSeq < 0) {
+      setEvidence({ error: 'The local collector is not reachable, so delivery cannot be verified in this mode.' });
+      return;
+    }
+    await sleep(700);
+    try {
+      const [records, probes] = await Promise.all([collectorRecordsAfter(startSeq), buildProbes(probeValues(form))]);
+      setEvidence({ vendors: summariseByVendor(records, probes), protectedOn: shadowGateOn });
+    } catch {
+      setEvidence({ error: 'Could not read the collector records.' });
+    }
   };
 
-  const handleResetDemo = () => {
+  /** Same vendor calls, same data: once unprotected, once protected. The collector is the judge. */
+  const runComparison = useCallback(async () => {
+    setComparison({ state: 'running' });
+    replayRef.current?.stop();
+    const f = formRef.current;
+    let probes: Probe[] = [];
+    try {
+      probes = await buildProbes(probeValues(f));
+      const results: Record<'off' | 'on', CollectorRecord[]> = { off: [], on: [] };
+      for (const phase of ['off', 'on'] as const) {
+        if (phase === 'off') ShadowGate.destroy();
+        else {
+          ShadowGate.destroy();
+          ShadowGate.init(getActiveConfig());
+          await taintForm(f);
+        }
+        const start = await collectorLastSeq();
+        const recorder = startReplayRecorder(phase === 'on');
+        await sleep(150);
+        await fireVendors(f);
+        await recorder.flush();
+        recorder.stop();
+        await sleep(800);
+        results[phase] = await collectorRecordsAfter(start);
+      }
+      const views = (rs: CollectorRecord[]) => rs.filter((r) => r.path.includes('/analytics')).length;
+      setComparison({
+        state: 'done',
+        off: summariseByVendor(results.off, probes),
+        on: summariseByVendor(results.on, probes),
+        pageViews: { off: views(results.off), on: views(results.on) },
+      });
+    } catch (err) {
+      setComparison({ state: 'error', error: (err as Error).message || 'Comparison failed' });
+    } finally {
+      // Restore the mode the visitor chose
+      if (shadowGateOn) {
+        const st = ShadowGate.getStatus() as { initialized?: boolean };
+        if (!st.initialized) ShadowGate.init(getActiveConfig());
+        await taintForm(f);
+      } else {
+        ShadowGate.destroy();
+      }
+      replayRef.current = startReplayRecorder(shadowGateOn);
+    }
+  }, [shadowGateOn]);
+
+  const reset = () => {
     setForm(INITIAL_FORM);
+    setConsent(false);
     setBookingId('');
     setReceipt(null);
-    setStep('book');
+    setEvidence(null);
+    setComparison({ state: 'idle' });
+    setStep(0);
   };
 
+  const doc = doctorFor(form.specialty);
+
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#f8fafc', color: '#0f172a', fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif' }}>
-      <style>{`
-        .cn-focus:focus-visible {
-          outline: 3px solid #1d4ed8;
-          outline-offset: 2px;
-        }
-        .cn-input {
-          width: 100%;
-          box-sizing: border-box;
-          padding: 10px 12px;
-          border: 1px solid #475569;
-          border-radius: 6px;
-          font-size: 15px;
-          color: #0f172a;
-          background-color: #ffffff;
-        }
-        .cn-btn-primary {
-          background-color: #1d4ed8;
-          color: #ffffff;
-          border: none;
-          border-radius: 6px;
-          padding: 11px 20px;
-          font-size: 15px;
-          font-weight: 600;
-          cursor: pointer;
-        }
-        .cn-btn-secondary {
-          background-color: #ffffff;
-          color: #0f172a;
-          border: 2px solid #334155;
-          border-radius: 6px;
-          padding: 10px 18px;
-          font-size: 15px;
-          font-weight: 600;
-          cursor: pointer;
-        }
-      `}</style>
-
-      <header style={{ backgroundColor: '#0f172a', color: '#ffffff', padding: '14px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-        <div>
-          <span style={{ fontSize: '20px', fontWeight: 700, letterSpacing: '-0.01em' }}>CareNow Health</span>
-          <span style={{ marginLeft: '10px', fontSize: '13px', color: '#e2e8f0' }}>India Telehealth Consultation</span>
+    <>
+      <header className="cn-top">
+        <div className="cn-top-inner">
+          <a className="cn-logo" href="/" aria-label="CareNow Health home">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="9" fill="#0B6E6E" />
+              <path d="M16 8v16M8 16h16" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+            </svg>
+            <span>
+              CareNow Health
+              <small>Doctor consultations, online</small>
+            </span>
+          </a>
+          <span className="cn-spacer" />
+          <span className="cn-nav" aria-label="Service information">
+            <span>24×7 doctors</span>
+            <span>Prescriptions in 30 min</span>
+            <span>India-wide</span>
+          </span>
         </div>
-
-        <button
-          type="button"
-          onClick={handleToggleShadowGate}
-          className="cn-focus"
-          aria-pressed={shadowGateOn}
-          style={{
-            backgroundColor: shadowGateOn ? '#065f46' : '#991b1b',
-            color: '#ffffff',
-            border: '2px solid #ffffff',
-            borderRadius: '6px',
-            padding: '8px 16px',
-            fontSize: '14px',
-            fontWeight: 700,
-            cursor: 'pointer',
-          }}
-        >
-          ShadowGate: {shadowGateOn ? 'On' : 'Off'}
-        </button>
       </header>
 
-      <main style={{ maxWidth: '720px', margin: '32px auto', padding: '0 20px 80px' }}>
-        <nav aria-label="Booking progress" style={{ marginBottom: '24px', display: 'flex', gap: '12px', fontSize: '14px' }}>
-          <span style={{ fontWeight: step === 'book' ? 700 : 400, color: step === 'book' ? '#1d4ed8' : '#334155' }}>
-            1. Book Consultation
+      <div className="cn-demo" role="region" aria-label="Demo controls">
+        <div className="cn-demo-inner">
+          <span className="cn-demo-label">DEMO CONTROLS</span>
+          <button type="button" className="cn-switch" onClick={toggleShadowGate} aria-pressed={shadowGateOn}>
+            <span className="cn-switch-track" aria-hidden="true" />
+            ShadowGate: {shadowGateOn ? 'On' : 'Off'}
+          </button>
+          <span className="cn-demo-note">
+            {shadowGateOn
+              ? 'Third-party traffic is inspected and cleaned before it leaves the page.'
+              : 'Unprotected: analytics, ad pixel, session replay and error monitoring see everything.'}
           </span>
-          <span aria-hidden="true">→</span>
-          <span style={{ fontWeight: step === 'confirm' ? 700 : 400, color: step === 'confirm' ? '#1d4ed8' : '#334155' }}>
-            2. Confirm
-          </span>
-          <span aria-hidden="true">→</span>
-          <span style={{ fontWeight: step === 'done' ? 700 : 400, color: step === 'done' ? '#1d4ed8' : '#334155' }}>
-            3. Done
-          </span>
-        </nav>
+          <span className="cn-spacer" />
+          <a href={CONSOLE_URL} target="_blank" rel="noreferrer">
+            Open ShadowGate console ↗
+          </a>
+        </div>
+      </div>
 
-        {step === 'book' && (
-          <section aria-labelledby="book-heading" style={{ backgroundColor: '#ffffff', padding: '28px', borderRadius: '10px', border: '1px solid #cbd5e1', boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}>
-            <h1 id="book-heading" style={{ marginTop: 0, fontSize: '24px', color: '#0f172a' }}>
-              Book a consultation
-            </h1>
-            <p style={{ color: '#334155', marginBottom: '20px' }}>
-              Schedule an online doctor visit. Enter synthetic test patient details below.
-            </p>
+      <main className={`cn-main ${step === 4 ? 'wide' : ''}`}>
+        <div ref={headingRef}>
+          <Stepper current={step} />
+          {step === 0 && <PatientStep form={form} onChange={change} onNext={() => setStep(1)} />}
+          {step === 1 && <AppointmentStep form={form} onChange={change} onNext={() => setStep(2)} onBack={() => setStep(0)} />}
+          {step === 2 && <HealthStep form={form} onChange={change} onNext={() => setStep(3)} onBack={() => setStep(1)} consent={consent} setConsent={setConsent} />}
+          {step === 3 && <ReviewStep form={form} onEdit={setStep} onConfirm={() => void confirmBooking()} busy={busy} protectedOn={shadowGateOn} />}
+          {step === 4 && (
+            <Confirmation
+              bookingId={bookingId}
+              form={form}
+              receipt={receipt}
+              protectedOn={shadowGateOn}
+              evidence={evidence}
+              comparison={comparison}
+              onCompare={() => void runComparison()}
+              onReset={reset}
+            />
+          )}
+        </div>
 
-            <form onSubmit={handleBookContinue} style={{ display: 'grid', gap: '16px' }}>
-              <div>
-                <label htmlFor="cn-name" style={{ display: 'block', fontWeight: 600, marginBottom: '6px' }}>
-                  Full Name
-                </label>
-                <input
-                  id="cn-name"
-                  name="fullname"
-                  type="text"
-                  autoComplete="name"
-                  required
-                  value={form.name}
-                  onChange={(e) => handleFieldChange('name', e.target.value)}
-                  className="cn-input cn-focus"
-                  placeholder="e.g., Ananya Rao"
-                />
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                <div>
-                  <label htmlFor="cn-mobile" style={{ display: 'block', fontWeight: 600, marginBottom: '6px' }}>
-                    Mobile Number
-                  </label>
-                  <input
-                    id="cn-mobile"
-                    name="mobile"
-                    type="tel"
-                    autoComplete="tel"
-                    required
-                    value={form.mobile}
-                    onChange={(e) => handleFieldChange('mobile', e.target.value)}
-                    className="cn-input cn-focus"
-                    placeholder="+91 9876543210"
-                  />
+        {step < 4 && (
+          <aside className="cn-side" aria-label="Booking summary">
+            <section className="cn-card">
+              <div className="cn-card-body">
+                <div className="cn-doctor">
+                  <div className="cn-avatar" aria-hidden="true">
+                    {doc.doctor.split(' ').slice(1).map((n) => n[0]).join('')}
+                  </div>
+                  <div>
+                    <b>{doc.doctor}</b>
+                    <div style={{ fontSize: 13, color: 'var(--cn-ink-3)' }}>
+                      {form.specialty} · {doc.note}
+                    </div>
+                  </div>
                 </div>
-
-                <div>
-                  <label htmlFor="cn-email" style={{ display: 'block', fontWeight: 600, marginBottom: '6px' }}>
-                    Email Address
-                  </label>
-                  <input
-                    id="cn-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    value={form.email}
-                    onChange={(e) => handleFieldChange('email', e.target.value)}
-                    className="cn-input cn-focus"
-                    placeholder="patient@example.com"
-                  />
-                </div>
+                <dl className="cn-dl">
+                  <dt>Consultation</dt>
+                  <dd>{form.consultType}</dd>
+                  <dt>When</dt>
+                  <dd>
+                    {upcomingDates().find((d) => d.value === form.date)?.label ?? form.date} · {form.slot}
+                  </dd>
+                  <dt>Fee</dt>
+                  <dd>{doc.fee}</dd>
+                </dl>
               </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                <div>
-                  <label htmlFor="cn-dob" style={{ display: 'block', fontWeight: 600, marginBottom: '6px' }}>
-                    Date of Birth
-                  </label>
-                  <input
-                    id="cn-dob"
-                    name="dob"
-                    type="text"
-                    autoComplete="bday"
-                    required
-                    value={form.dob}
-                    onChange={(e) => handleFieldChange('dob', e.target.value)}
-                    className="cn-input cn-focus"
-                    placeholder="DD/MM/YYYY"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="cn-city" style={{ display: 'block', fontWeight: 600, marginBottom: '6px' }}>
-                    City
-                  </label>
-                  <input
-                    id="cn-city"
-                    name="city"
-                    type="text"
-                    required
-                    value={form.city}
-                    onChange={(e) => handleFieldChange('city', e.target.value)}
-                    className="cn-input cn-focus"
-                    placeholder="Bengaluru"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="cn-symptoms" style={{ display: 'block', fontWeight: 600, marginBottom: '6px' }}>
-                  Symptoms (free text)
-                </label>
-                <textarea
-                  id="cn-symptoms"
-                  name="symptoms"
-                  rows={3}
-                  required
-                  value={form.symptoms}
-                  onChange={(e) => handleFieldChange('symptoms', e.target.value)}
-                  className="cn-input cn-focus"
-                  placeholder="Describe your symptoms or reason for visit"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="cn-aadhaar" style={{ display: 'block', fontWeight: 600, marginBottom: '6px' }}>
-                  Aadhaar Number (optional for cashless insurance)
-                </label>
-                <input
-                  id="cn-aadhaar"
-                  name="aadhaar"
-                  type="text"
-                  value={form.aadhaar}
-                  onChange={(e) => handleFieldChange('aadhaar', e.target.value)}
-                  className="cn-input cn-focus"
-                  placeholder="12-digit Aadhaar (optional)"
-                />
-              </div>
-
-              <div style={{ marginTop: '8px' }}>
-                <button type="submit" className="cn-btn-primary cn-focus">
-                  Continue to Confirm
-                </button>
-              </div>
-            </form>
-          </section>
-        )}
-
-        {step === 'confirm' && (
-          <section aria-labelledby="confirm-heading" style={{ backgroundColor: '#ffffff', padding: '28px', borderRadius: '10px', border: '1px solid #cbd5e1' }}>
-            <h1 id="confirm-heading" style={{ marginTop: 0, fontSize: '24px', color: '#0f172a' }}>
-              Confirm consultation
-            </h1>
-            <p style={{ color: '#334155' }}>Please review your telehealth appointment details before booking.</p>
-
-            <dl style={{ display: 'grid', gridTemplateColumns: '160px 1fr', rowGap: '10px', columnGap: '12px', margin: '20px 0', backgroundColor: '#f1f5f9', padding: '16px', borderRadius: '8px' }}>
-              <dt style={{ fontWeight: 700 }}>Patient Name</dt>
-              <dd style={{ margin: 0 }}>{form.name}</dd>
-              <dt style={{ fontWeight: 700 }}>City</dt>
-              <dd style={{ margin: 0 }}>{form.city}</dd>
-              <dt style={{ fontWeight: 700 }}>Mobile</dt>
-              <dd style={{ margin: 0 }}>{form.mobile}</dd>
-              <dt style={{ fontWeight: 700 }}>Email</dt>
-              <dd style={{ margin: 0 }}>{form.email}</dd>
-              <dt style={{ fontWeight: 700 }}>Date of Birth</dt>
-              <dd style={{ margin: 0 }}>{form.dob}</dd>
-              <dt style={{ fontWeight: 700 }}>Insurance ID</dt>
-              <dd style={{ margin: 0 }}>{form.aadhaar ? 'Provided' : 'Not provided'}</dd>
-            </dl>
-
-            <div style={{ display: 'flex', gap: '12px' }}>
-              <button type="button" onClick={() => setStep('book')} className="cn-btn-secondary cn-focus">
-                Back to Edit
-              </button>
-              <button type="button" onClick={() => void handleConfirmBooking()} className="cn-btn-primary cn-focus">
-                Confirm Booking
-              </button>
-            </div>
-          </section>
-        )}
-
-        {step === 'done' && (
-          <section aria-labelledby="done-heading" style={{ backgroundColor: '#ffffff', padding: '28px', borderRadius: '10px', border: '1px solid #cbd5e1' }}>
-            <h1 id="done-heading" style={{ marginTop: 0, fontSize: '24px', color: '#065f46' }}>
-              Booking confirmed
-            </h1>
-            <p style={{ color: '#0f172a' }}>
-              Appointment Reference: <strong>{bookingId}</strong>
-            </p>
-
-            <div data-carenow-receipt="true" style={{ marginTop: '24px', padding: '20px', backgroundColor: '#f8fafc', border: '1px solid #94a3b8', borderRadius: '8px' }}>
-              <h2 style={{ marginTop: 0, fontSize: '18px', color: '#0f172a' }}>
-                Your Privacy Receipt
-              </h2>
-
-              {!shadowGateOn || !receipt ? (
-                <p style={{ color: '#991b1b', fontWeight: 600 }}>
-                  ShadowGate was OFF during this session. Third-party Analytics, Ad Pixel Stub, Session Replay, and Sentry received your consultation form data unredacted.
+            </section>
+            <section className={`cn-card cn-privacy ${shadowGateOn ? '' : 'off'}`} aria-labelledby="privacy-title" aria-live="polite">
+              <div className="cn-card-body">
+                <h2 id="privacy-title" style={{ fontSize: 15 }}>
+                  {shadowGateOn ? 'Your data is protected' : 'Protection is off'}
+                </h2>
+                <p style={{ fontSize: 13, color: 'var(--cn-ink-2)', margin: '4px 0 0' }}>
+                  {shadowGateOn
+                    ? 'ShadowGate checks every request this page sends to third parties.'
+                    : 'Requests from third-party scripts on this page are not being checked.'}
                 </p>
-              ) : (
-                <>
-                  <p style={{ color: '#334155', marginBottom: '12px' }}>
-                    ShadowGate inspected <strong>{receipt.totalEvents}</strong> outbound network request(s) across your browser session without persisting or displaying any raw personal values:
-                  </p>
-                  {receipt.perDestination && receipt.perDestination.length > 0 ? (
-                    <ul style={{ paddingLeft: '20px', margin: 0, display: 'grid', gap: '8px' }}>
-                      {receipt.perDestination.map((dest) => (
-                        <li key={dest.destination} style={{ color: '#0f172a' }}>
-                          <strong>{dest.label}:</strong> {dest.summary}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p>No third-party egress recorded.</p>
-                  )}
-                </>
-              )}
-            </div>
-
-            <div style={{ marginTop: '20px' }}>
-              <button type="button" onClick={handleResetDemo} className="cn-btn-secondary cn-focus">
-                Book Another Consultation
-              </button>
-            </div>
-          </section>
+                <div className="cn-stat-row">
+                  <div className="cn-stat">
+                    <b>{live.inspected}</b>
+                    <span>requests checked</span>
+                  </div>
+                  <div className="cn-stat">
+                    <b>{live.cleaned}</b>
+                    <span>cleaned</span>
+                  </div>
+                  <div className="cn-stat">
+                    <b>{live.blocked}</b>
+                    <span>blocked</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </aside>
         )}
       </main>
-    </div>
+    </>
+  );
+}
+
+function Confirmation({
+  bookingId,
+  form,
+  receipt,
+  protectedOn,
+  evidence,
+  comparison,
+  onCompare,
+  onReset,
+}: {
+  bookingId: string;
+  form: ConsultationFormState;
+  receipt: ReceiptSummary | null;
+  protectedOn: boolean;
+  evidence: { vendors: VendorEvidence[]; protectedOn: boolean } | { error: string } | null;
+  comparison: Comparison;
+  onCompare: () => void;
+  onReset: () => void;
+}) {
+  const doc = doctorFor(form.specialty);
+  const totals = evidence && 'vendors' in evidence ? leakTotals(evidence.vendors) : null;
+  return (
+    <section className="cn-card" aria-labelledby="step-heading">
+      <div className="cn-card-body">
+        <div className="cn-confirm-hero">
+          <div className="cn-tick" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m5 12 5 5 9-10" />
+            </svg>
+          </div>
+          <div>
+            <h1 id="step-heading" className="cn-title" tabIndex={-1}>
+              Booking confirmed
+            </h1>
+            <p className="cn-lead">
+              {doc.doctor} · {form.consultType} consultation · {form.date} at {form.slot} IST · Reference <strong>{bookingId}</strong>
+            </p>
+          </div>
+        </div>
+
+        <div data-carenow-receipt="true" className="cn-receipt">
+          <h2 style={{ fontSize: 17 }}>Your privacy receipt</h2>
+          {!protectedOn || !receipt ? (
+            <p style={{ color: 'var(--cn-bad)', fontWeight: 600, margin: '8px 0 0' }}>
+              ShadowGate was OFF during this booking. The analytics, ad pixel, session replay and error monitoring scripts received your form data unredacted.
+            </p>
+          ) : (
+            <>
+              <p style={{ color: 'var(--cn-ink-2)', margin: '8px 0 0' }}>
+                ShadowGate inspected <strong>{receipt.totalEvents}</strong> outbound request(s) in this session without storing or displaying any of your personal values:
+              </p>
+              {receipt.perDestination && receipt.perDestination.length > 0 ? (
+                <ul>
+                  {receipt.perDestination.map((d) => (
+                    <li key={d.destination}>
+                      <strong>{d.label}:</strong> {d.summary}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>No third-party egress recorded.</p>
+              )}
+            </>
+          )}
+        </div>
+
+        <h2 className="cn-section-title">What third parties actually received</h2>
+        <p className="cn-lead" style={{ fontSize: 14 }}>
+          Read back from the local mock collector, which stands in for the vendors' servers. Your values are masked here; the collector itself holds
+          exactly what was sent.
+        </p>
+        {!evidence ? (
+          <p style={{ color: 'var(--cn-ink-3)' }} role="status">Reading collector records…</p>
+        ) : 'error' in evidence ? (
+          <p style={{ color: 'var(--cn-warn)' }}>{evidence.error}</p>
+        ) : (
+          <>
+            <div className={`cn-banner ${totals!.leaks ? 'bad' : 'ok'}`} role="status">
+              <span>
+                <strong>{totals!.leaks ? `${totals!.leaks} personal-data leak${totals!.leaks === 1 ? '' : 's'}` : 'No personal data leaked'}</strong>{' '}
+                across {totals!.requests} third-party request(s) with ShadowGate {evidence.protectedOn ? 'ON' : 'OFF'}.
+              </span>
+            </div>
+            <div className="cn-vendors">
+              {evidence.vendors.map((v) => (
+                <VendorCard key={v.vendor} ev={v} />
+              ))}
+            </div>
+          </>
+        )}
+
+        <h2 className="cn-section-title">Side-by-side: the same booking, with and without ShadowGate</h2>
+        <p className="cn-lead" style={{ fontSize: 14 }}>
+          Replays the same vendor calls with the same data twice, first unprotected and then with ShadowGate enforcing, and compares what the collector received.
+        </p>
+        <div style={{ marginTop: 12 }}>
+          <button type="button" className="cn-btn cn-btn-dark" onClick={onCompare} disabled={comparison.state === 'running' || isBroadcastCollectorMode()}>
+            {comparison.state === 'running' ? 'Running both passes…' : comparison.state === 'done' ? 'Run the comparison again' : 'Run side-by-side comparison'}
+          </button>
+        </div>
+        {comparison.state === 'error' && <p style={{ color: 'var(--cn-bad)' }}>{comparison.error}</p>}
+        {comparison.state === 'done' && comparison.off && comparison.on && comparison.pageViews && (
+          <ComparisonView off={comparison.off} on={comparison.on} pageViews={comparison.pageViews} />
+        )}
+
+        <div className="cn-actions" style={{ marginTop: 28 }}>
+          <a className="cn-btn cn-btn-secondary" href={CONSOLE_URL} target="_blank" rel="noreferrer">
+            Inspect in the ShadowGate console ↗
+          </a>
+          <button type="button" className="cn-btn cn-btn-primary" onClick={onReset}>
+            Book another consultation
+          </button>
+        </div>
+      </div>
+    </section>
   );
 }
 
