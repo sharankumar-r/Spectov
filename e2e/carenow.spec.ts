@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-test.describe('CareNow 3-Page Demo Site, Panel, Receipt & Accessibility (Phase 6)', () => {
+test.describe('CareNow 5-step telehealth demo, panel, receipt, evidence & accessibility', () => {
   const COLLECTOR_URL = 'http://127.0.0.1:4400';
 
   const PATIENT = {
@@ -15,7 +15,36 @@ test.describe('CareNow 3-Page Demo Site, Panel, Receipt & Accessibility (Phase 6
     city: 'Bengaluru',
     symptoms: 'Persistent chest pain and shortness of breath',
     aadhaar: '234567890124',
+    medications: 'Metformin 500 mg',
   };
+
+  /** Steps 1–3 of the flow; leaves the page on the Review step. */
+  async function fillJourney(page: import('@playwright/test').Page, shot?: (name: string) => Promise<void>) {
+    await expect(page.getByRole('heading', { name: /patient details/i })).toBeVisible();
+    await page.getByLabel(/full name/i).fill(PATIENT.name);
+    await page.getByLabel(/mobile/i).fill(PATIENT.mobile);
+    await page.getByLabel(/email/i).fill(PATIENT.email);
+    await page.getByLabel(/date of birth/i).fill(PATIENT.dob);
+    await page.getByLabel(/city/i).fill(PATIENT.city);
+    await page.getByLabel(/aadhaar/i).fill(PATIENT.aadhaar);
+    await page.waitForTimeout(300);
+    await shot?.('1-patient');
+    await page.getByRole('button', { name: /continue to appointment/i }).click();
+
+    await expect(page.getByRole('heading', { name: /appointment details/i })).toBeVisible();
+    await page.getByRole('radio', { name: /cardiology/i }).check();
+    await shot?.('2-appointment');
+    await page.getByRole('button', { name: /continue to health/i }).click();
+
+    await expect(page.getByRole('heading', { name: /health information/i })).toBeVisible();
+    await page.getByLabel(/symptoms/i).fill(PATIENT.symptoms);
+    await page.getByLabel(/current medications/i).fill(PATIENT.medications);
+    await page.getByRole('checkbox', { name: /consent/i }).check();
+    await page.waitForTimeout(300);
+    await shot?.('3-health');
+    await page.getByRole('button', { name: /review booking/i }).click();
+    await expect(page.getByRole('heading', { name: /review your booking/i })).toBeVisible();
+  }
 
   const EMAIL_SHA256 = createHash('sha256')
     .update(PATIENT.email.trim().toLowerCase())
@@ -37,20 +66,7 @@ test.describe('CareNow 3-Page Demo Site, Panel, Receipt & Accessibility (Phase 6
     page.on('pageerror', (err) => consoleErrors.push(err.message));
 
     await page.goto('/?shadowgate=off');
-    await expect(page.getByRole('heading', { name: /book a consultation/i })).toBeVisible();
-
-    // Fill Book consultation form
-    await page.getByLabel(/full name/i).fill(PATIENT.name);
-    await page.getByLabel(/mobile/i).fill(PATIENT.mobile);
-    await page.getByLabel(/email/i).fill(PATIENT.email);
-    await page.getByLabel(/date of birth/i).fill(PATIENT.dob);
-    await page.getByLabel(/city/i).fill(PATIENT.city);
-    await page.getByLabel(/symptoms/i).fill(PATIENT.symptoms);
-    await page.getByLabel(/aadhaar/i).fill(PATIENT.aadhaar);
-
-    // Proceed to Confirm
-    await page.getByRole('button', { name: /continue to confirm/i }).click();
-    await expect(page.getByRole('heading', { name: /confirm consultation/i })).toBeVisible();
+    await fillJourney(page);
 
     // Confirm booking (triggers vendors + Sentry deliberate booking failed error + Done)
     await page.getByRole('button', { name: /confirm booking/i }).click();
@@ -68,6 +84,10 @@ test.describe('CareNow 3-Page Demo Site, Panel, Receipt & Accessibility (Phase 6
     expect(serialized).toContain('9876543210');
     expect(serialized).toContain(PATIENT.symptoms);
     expect(serialized.toLowerCase()).toContain(EMAIL_SHA256);
+
+    // The confirmation page reads the same collector records back and reports the leaks (values masked)
+    await expect(page.getByText(/personal-data leak/i).first()).toBeVisible({ timeout: 5000 });
+    expect(await page.locator('main').innerText()).not.toContain(PATIENT.email);
 
     expect(consoleErrors).toEqual([]);
   });
@@ -93,7 +113,7 @@ test.describe('CareNow 3-Page Demo Site, Panel, Receipt & Accessibility (Phase 6
     fs.mkdirSync(screenshotDir, { recursive: true });
 
     await page.goto('/?shadowgate=on');
-    await expect(page.getByRole('heading', { name: /book a consultation/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /patient details/i })).toBeVisible();
 
     // Verify top-bar toggle shows ShadowGate: On
     const sgToggle = page.getByRole('button', { name: /shadowgate:\s*on/i });
@@ -106,28 +126,15 @@ test.describe('CareNow 3-Page Demo Site, Panel, Receipt & Accessibility (Phase 6
     );
     expect(criticalBook).toEqual([]);
 
-    // Fill form carefully so debounced 150ms value-taint observer captures every input
-    await page.getByLabel(/full name/i).fill(PATIENT.name);
-    await page.getByLabel(/mobile/i).fill(PATIENT.mobile);
-    await page.getByLabel(/email/i).fill(PATIENT.email);
-    await page.getByLabel(/date of birth/i).fill(PATIENT.dob);
-    await page.getByLabel(/city/i).fill(PATIENT.city);
-    await page.getByLabel(/symptoms/i).fill(PATIENT.symptoms);
-    await page.getByLabel(/aadhaar/i).fill(PATIENT.aadhaar);
-    await page.waitForTimeout(300);
-
-    await page.screenshot({ path: path.join(screenshotDir, '1-book.png'), fullPage: true });
-
-    // Page 2: Confirm
-    await page.getByRole('button', { name: /continue to confirm/i }).click();
-    await expect(page.getByRole('heading', { name: /confirm consultation/i })).toBeVisible();
+    // Fill each step slowly enough for the debounced value-taint observer to capture every input
+    await fillJourney(page, (name) => page.screenshot({ path: path.join(screenshotDir, `${name}.png`), fullPage: true }).then(() => undefined));
 
     const axeConfirm = await new AxeBuilder({ page }).analyze();
     const criticalConfirm = axeConfirm.violations.filter(
       (v) => v.impact === 'serious' || v.impact === 'critical',
     );
     expect(criticalConfirm).toEqual([]);
-    await page.screenshot({ path: path.join(screenshotDir, '2-confirm.png'), fullPage: true });
+    await page.screenshot({ path: path.join(screenshotDir, '4-review.png'), fullPage: true });
 
     // Page 3: Done
     await page.getByRole('button', { name: /confirm booking/i }).click();
@@ -152,6 +159,7 @@ test.describe('CareNow 3-Page Demo Site, Panel, Receipt & Accessibility (Phase 6
     expect(serializedRecords).not.toContain('9876543210');
     expect(serializedRecords).not.toContain(PATIENT.symptoms);
     expect(serializedRecords).not.toContain(PATIENT.aadhaar);
+    expect(serializedRecords).not.toContain(PATIENT.medications);
     expect(serializedRecords.toLowerCase()).not.toContain(EMAIL_SHA256);
     expect(serializedRecords.toLowerCase()).not.toContain(PHONE_SHA256);
     expect(serializedRecords).not.toContain(Buffer.from(PATIENT.email).toString('base64'));
@@ -170,6 +178,9 @@ test.describe('CareNow 3-Page Demo Site, Panel, Receipt & Accessibility (Phase 6
     expect(receiptText).not.toContain(PATIENT.email);
     expect(receiptText).not.toContain(PATIENT.aadhaar);
     expect(receiptText?.toLowerCase()).not.toContain(EMAIL_SHA256);
+
+    // The page's own evidence (read from the collector) agrees: nothing leaked
+    await expect(page.getByText(/no personal data leaked/i)).toBeVisible({ timeout: 5000 });
 
     // 3. Assert ShadowGate Overlay Panel shows SHA-256 finding and zero secrets
     const panelHost = page.locator('#shadowgate-panel-root');
@@ -202,11 +213,29 @@ test.describe('CareNow 3-Page Demo Site, Panel, Receipt & Accessibility (Phase 6
 
     // Switch back to Egress tab for screenshot
     await panelHost.locator('[data-sg-tab="egress"]').click();
-    await page.screenshot({ path: path.join(screenshotDir, '3-done.png'), fullPage: true });
+    await page.screenshot({ path: path.join(screenshotDir, '5-confirmation.png'), fullPage: true });
 
     // Check zero uncaught errors
     expect(pageErrors).toEqual([]);
     expect(severeConsoleErrors).toEqual([]);
+  });
+
+  test('side-by-side comparison: collector shows leaks with ShadowGate OFF and none with it ON', async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.goto('/?shadowgate=on');
+    await fillJourney(page);
+    await page.getByRole('button', { name: /confirm booking/i }).click();
+    await expect(page.getByRole('heading', { name: /booking confirmed/i })).toBeVisible();
+
+    await page.getByRole('button', { name: /run side-by-side comparison/i }).click();
+    const comparison = page.getByTestId('comparison');
+    await expect(comparison).toBeVisible({ timeout: 30_000 });
+    expect(Number(await page.getByTestId('leaks-off').innerText())).toBeGreaterThan(0);
+    await expect(page.getByTestId('leaks-on')).toHaveText('0');
+
+    const text = await comparison.innerText();
+    expect(text).not.toContain(PATIENT.email);
+    expect(text.toLowerCase()).not.toContain(EMAIL_SHA256);
   });
 
   test('URL query parameter persists ShadowGate On/Off toggle across reload', async ({ page }) => {

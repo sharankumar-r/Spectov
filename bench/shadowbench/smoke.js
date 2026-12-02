@@ -2,6 +2,7 @@
  * ShadowBench Smoke Benchmark (10-case Playwright + Collector subset under 60s)
  */
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -18,7 +19,9 @@ const res = spawnSync(
     shell: true,
     env: {
       ...process.env,
-      PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH || 'D:\\ms-playwright',
+      ...(!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync('D:\\ms-playwright')
+        ? { PLAYWRIGHT_BROWSERS_PATH: 'D:\\ms-playwright' }
+        : {}),
     },
   },
 );
