@@ -9,6 +9,35 @@ import { createRrwebOptions } from '@shadowgate/sdk';
 
 export const COLLECTOR_BASE = 'http://127.0.0.1:4400';
 
+/**
+ * In static serverless deployments (Vercel/Netlify without localhost collector) or ?collector=broadcast,
+ * mirror outgoing telemetry safely via in-browser BroadcastChannel('shadowgate-collector') after fetch fails or offline.
+ */
+export function isBroadcastCollectorMode(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (new URLSearchParams(window.location.search).get('collector') === 'broadcast') return true;
+  const h = window.location.hostname;
+  return h !== '127.0.0.1' && h !== 'localhost';
+}
+
+export function getCollectorBase(): string {
+  if (isBroadcastCollectorMode() && typeof window !== 'undefined') {
+    return `${window.location.origin}/__mock_collector`;
+  }
+  return COLLECTOR_BASE;
+}
+
+function broadcastCollectorRecord(path: string, body: string): void {
+  if (typeof BroadcastChannel === 'undefined') return;
+  try {
+    const ch = new BroadcastChannel('shadowgate-collector');
+    ch.postMessage({ ts: Date.now(), path, rawBody: body });
+    ch.close();
+  } catch {
+    // Ignore if BroadcastChannel unsupported
+  }
+}
+
 export interface ConsultationFormState {
   name: string;
   mobile: string;
@@ -23,36 +52,44 @@ export interface ConsultationFormState {
  * Vendor 1: Google Analytics-style Telemetry
  */
 export async function trackAnalyticsPageView(step: string): Promise<void> {
+  const payload = JSON.stringify({
+    event: 'page_view',
+    page: `/consultation/${step}`,
+    ts: Date.now(),
+  });
   try {
-    await fetch(`${COLLECTOR_BASE}/analytics/collect`, {
+    await fetch(`${getCollectorBase()}/analytics/collect`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        event: 'page_view',
-        page: `/consultation/${step}`,
-        ts: Date.now(),
-      }),
+      body: payload,
     });
   } catch {
-    // Ignore collector errors in UI flow
+    // Fallback cleanly in offline/static mode
+  }
+  if (isBroadcastCollectorMode()) {
+    broadcastCollectorRecord('/analytics/collect', payload);
   }
 }
 
 export async function trackAnalyticsFormSubmit(form: ConsultationFormState): Promise<void> {
+  const payload = JSON.stringify({
+    event: 'form_submit',
+    pageUrl: `${window.location.origin}/book?email=${encodeURIComponent(form.email)}&city=${encodeURIComponent(form.city)}`,
+    email: form.email,
+    symptoms: form.symptoms,
+    mobile: form.mobile,
+  });
   try {
-    await fetch(`${COLLECTOR_BASE}/analytics/collect`, {
+    await fetch(`${getCollectorBase()}/analytics/collect`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        event: 'form_submit',
-        pageUrl: `${window.location.origin}/book?email=${encodeURIComponent(form.email)}&city=${encodeURIComponent(form.city)}`,
-        email: form.email,
-        symptoms: form.symptoms,
-        mobile: form.mobile,
-      }),
+      body: payload,
     });
   } catch {
     // Ignore
+  }
+  if (isBroadcastCollectorMode()) {
+    broadcastCollectorRecord('/analytics/collect', payload);
   }
 }
 
@@ -78,7 +115,7 @@ export async function fireAdPixelStub(email: string, mobile: string): Promise<vo
     const img = new Image();
     img.onload = () => resolve();
     img.onerror = () => resolve();
-    img.src = `${COLLECTOR_BASE}/tr?ev=Lead&em=${encodeURIComponent(emHash)}&ph=${encodeURIComponent(phHash)}`;
+    img.src = `${getCollectorBase()}/tr?ev=Lead&em=${encodeURIComponent(emHash)}&ph=${encodeURIComponent(phHash)}`;
   });
 }
 
@@ -98,7 +135,7 @@ export function startReplayRecorder(shadowGateEnabled: boolean): ReplayControlle
     if (bufferedEvents.length === 0) return;
     const batch = bufferedEvents.splice(0, bufferedEvents.length);
     try {
-      await fetch(`${COLLECTOR_BASE}/replay`, {
+      await fetch(`${getCollectorBase()}/replay`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -159,7 +196,7 @@ function makeCollectorSentryTransport() {
           typeof request.body === 'string'
             ? request.body
             : new TextDecoder().decode(request.body);
-        const res = await fetch(`${COLLECTOR_BASE}/sentry/envelope`, {
+        const res = await fetch(`${getCollectorBase()}/sentry/envelope`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-sentry-envelope' },
           body: bodyText,

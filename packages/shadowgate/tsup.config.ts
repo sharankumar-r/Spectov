@@ -13,10 +13,11 @@ export default defineConfig([
     entry: { shadowgate: 'src/index.ts' },
     format: ['iife'],
     globalName: 'ShadowGate',
+    noExternal: ['zod'],
     outExtension() {
       return { js: '.iife.js' };
     },
     sourcemap: true,
-    minify: false,
+    minify: true,
   },
 ]);

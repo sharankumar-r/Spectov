@@ -115,6 +115,12 @@ importers:
 
   bench/shadowbench:
     devDependencies:
+      '@playwright/test':
+        specifier: 1.50.1
+        version: 1.50.1
+      '@types/node':
+        specifier: 22.13.4
+        version: 22.13.4
       typescript:
         specifier: 5.7.3
         version: 5.7.3

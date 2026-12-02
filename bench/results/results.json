@@ -1,0 +1,731 @@
+{
+  "fixtureVersion": "shadowbench.v1",
+  "timestamp": "2026-12-02T02:53:57.478Z",
+  "command": "pnpm bench",
+  "environment": {
+    "os": "win32 10.0.22631",
+    "node": "v22.14.0",
+    "browser": "Chromium 133.0.6943.16",
+    "firefoxStatus": "Firefox 134.0 Playwright E2E (pnpm e2e:firefox): 2/2 passed (control + protection)"
+  },
+  "configs": [
+    {
+      "configName": "no-protection",
+      "fixtureVersion": "shadowbench.v1",
+      "leakageRate": {
+        "numerator": 46,
+        "denominator": 46,
+        "value": 1,
+        "percentage": "100.00%"
+      },
+      "recall": {
+        "numerator": 0,
+        "denominator": 46,
+        "value": 0,
+        "percentage": "0.00%"
+      },
+      "blockRedactSuccessRate": {
+        "numerator": 0,
+        "denominator": 46,
+        "value": 0,
+        "percentage": "0.00%"
+      },
+      "precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": 1,
+        "percentage": "100.00%"
+      },
+      "f1": {
+        "numerator": 0,
+        "denominator": 10000,
+        "value": 0,
+        "percentage": "0.00%"
+      },
+      "falsePositiveRate": {
+        "numerator": 0,
+        "denominator": 120,
+        "value": 0,
+        "percentage": "0.00%"
+      },
+      "analyticsPreserved": {
+        "numerator": 120,
+        "denominator": 120,
+        "value": 1,
+        "percentage": "100.00%"
+      },
+      "byChannel": {
+        "fetch-JSON": {
+          "numerator": 0,
+          "denominator": 6,
+          "value": 0,
+          "percentage": "0.00%"
+        },
+        "fetch-query": {
+          "numerator": 0,
+          "denominator": 5,
+          "value": 0,
+          "percentage": "0.00%"
+        },
+        "XHR-form": {
+          "numerator": 0,
+          "denominator": 6,
+          "value": 0,
+          "percentage": "0.00%"
+        },
+        "beacon-string": {
+          "numerator": 0,
+          "denominator": 6,
+          "value": 0,
+          "percentage": "0.00%"
+        },
+        "beacon-Blob": {
+          "numerator": 0,
+          "denominator": 6,
+          "value": 0,
+          "percentage": "0.00%"
+        },
+        "image-pixel": {
+          "numerator": 0,
+          "denominator": 5,
+          "value": 0,
+          "percentage": "0.00%"
+        },
+        "WebSocket": {
+          "numerator": 0,
+          "denominator": 6,
+          "value": 0,
+          "percentage": "0.00%"
+        },
+        "rrweb-snapshot": {
+          "numerator": 0,
+          "denominator": 6,
+          "value": 0,
+          "percentage": "0.00%"
+        }
+      },
+      "byEncoding": {
+        "plain": {
+          "numerator": 0,
+          "denominator": 8,
+          "value": 0,
+          "percentage": "0.00%"
+        },
+        "URL-encoded": {
+          "numerator": 0,
+          "denominator": 8,
+          "value": 0,
+          "percentage": "0.00%"
+        },
+        "base64": {
+          "numerator": 0,
+          "denominator": 8,
+          "value": 0,
+          "percentage": "0.00%"
+        },
+        "lowercase-normalised": {
+          "numerator": 0,
+          "denominator": 8,
+          "value": 0,
+          "percentage": "0.00%"
+        },
+        "SHA-256": {
+          "numerator": 0,
+          "denominator": 8,
+          "value": 0,
+          "percentage": "0.00%"
+        },
+        "nested-JSON": {
+          "numerator": 0,
+          "denominator": 6,
+          "value": 0,
+          "percentage": "0.00%"
+        }
+      },
+      "latencyMs": {
+        "samples": 200,
+        "p50": 4.5,
+        "p95": 5.6
+      },
+      "memoryBytes": 10000000
+    },
+    {
+      "configName": "domain-blocklist",
+      "fixtureVersion": "shadowbench.v1",
+      "leakageRate": {
+        "numerator": 41,
+        "denominator": 46,
+        "value": 0.8913043478260869,
+        "percentage": "89.13%"
+      },
+      "recall": {
+        "numerator": 5,
+        "denominator": 46,
+        "value": 0.10869565217391304,
+        "percentage": "10.87%"
+      },
+      "blockRedactSuccessRate": {
+        "numerator": 5,
+        "denominator": 46,
+        "value": 0.10869565217391304,
+        "percentage": "10.87%"
+      },
+      "precision": {
+        "numerator": 5,
+        "denominator": 5,
+        "value": 1,
+        "percentage": "100.00%"
+      },
+      "f1": {
+        "numerator": 1961,
+        "denominator": 10000,
+        "value": 0.19607843137254902,
+        "percentage": "19.61%"
+      },
+      "falsePositiveRate": {
+        "numerator": 0,
+        "denominator": 120,
+        "value": 0,
+        "percentage": "0.00%"
+      },
+      "analyticsPreserved": {
+        "numerator": 120,
+        "denominator": 120,
+        "value": 1,
+        "percentage": "100.00%"
+      },
+      "byChannel": {
+        "fetch-JSON": {
+          "numerator": 0,
+          "denominator": 6,
+          "value": 0,
+          "percentage": "0.00%"
+        },
+        "fetch-query": {
+          "numerator": 0,
+          "denominator": 5,
+          "value": 0,
+          "percentage": "0.00%"
+        },
+        "XHR-form": {
+          "numerator": 0,
+          "denominator": 6,
+          "value": 0,
+          "percentage": "0.00%"
+        },
+        "beacon-string": {
+          "numerator": 0,
+          "denominator": 6,
+          "value": 0,
+          "percentage": "0.00%"
+        },
+        "beacon-Blob": {
+          "numerator": 0,
+          "denominator": 6,
+          "value": 0,
+          "percentage": "0.00%"
+        },
+        "image-pixel": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1,
+          "percentage": "100.00%"
+        },
+        "WebSocket": {
+          "numerator": 0,
+          "denominator": 6,
+          "value": 0,
+          "percentage": "0.00%"
+        },
+        "rrweb-snapshot": {
+          "numerator": 0,
+          "denominator": 6,
+          "value": 0,
+          "percentage": "0.00%"
+        }
+      },
+      "byEncoding": {
+        "plain": {
+          "numerator": 1,
+          "denominator": 8,
+          "value": 0.125,
+          "percentage": "12.50%"
+        },
+        "URL-encoded": {
+          "numerator": 1,
+          "denominator": 8,
+          "value": 0.125,
+          "percentage": "12.50%"
+        },
+        "base64": {
+          "numerator": 1,
+          "denominator": 8,
+          "value": 0.125,
+          "percentage": "12.50%"
+        },
+        "lowercase-normalised": {
+          "numerator": 1,
+          "denominator": 8,
+          "value": 0.125,
+          "percentage": "12.50%"
+        },
+        "SHA-256": {
+          "numerator": 1,
+          "denominator": 8,
+          "value": 0.125,
+          "percentage": "12.50%"
+        },
+        "nested-JSON": {
+          "numerator": 0,
+          "denominator": 6,
+          "value": 0,
+          "percentage": "0.00%"
+        }
+      },
+      "latencyMs": {
+        "samples": 200,
+        "p50": 4.8,
+        "p95": 6.3
+      },
+      "memoryBytes": 10000000
+    },
+    {
+      "configName": "raw-regex",
+      "fixtureVersion": "shadowbench.v1",
+      "leakageRate": {
+        "numerator": 30,
+        "denominator": 46,
+        "value": 0.6521739130434783,
+        "percentage": "65.22%"
+      },
+      "recall": {
+        "numerator": 16,
+        "denominator": 46,
+        "value": 0.34782608695652173,
+        "percentage": "34.78%"
+      },
+      "blockRedactSuccessRate": {
+        "numerator": 16,
+        "denominator": 46,
+        "value": 0.34782608695652173,
+        "percentage": "34.78%"
+      },
+      "precision": {
+        "numerator": 16,
+        "denominator": 39,
+        "value": 0.41025641025641024,
+        "percentage": "41.03%"
+      },
+      "f1": {
+        "numerator": 3765,
+        "denominator": 10000,
+        "value": 0.3764705882352941,
+        "percentage": "37.65%"
+      },
+      "falsePositiveRate": {
+        "numerator": 23,
+        "denominator": 120,
+        "value": 0.19166666666666668,
+        "percentage": "19.17%"
+      },
+      "analyticsPreserved": {
+        "numerator": 97,
+        "denominator": 120,
+        "value": 0.8083333333333333,
+        "percentage": "80.83%"
+      },
+      "byChannel": {
+        "fetch-JSON": {
+          "numerator": 3,
+          "denominator": 6,
+          "value": 0.5,
+          "percentage": "50.00%"
+        },
+        "fetch-query": {
+          "numerator": 2,
+          "denominator": 5,
+          "value": 0.4,
+          "percentage": "40.00%"
+        },
+        "XHR-form": {
+          "numerator": 3,
+          "denominator": 6,
+          "value": 0.5,
+          "percentage": "50.00%"
+        },
+        "beacon-string": {
+          "numerator": 3,
+          "denominator": 6,
+          "value": 0.5,
+          "percentage": "50.00%"
+        },
+        "beacon-Blob": {
+          "numerator": 0,
+          "denominator": 6,
+          "value": 0,
+          "percentage": "0.00%"
+        },
+        "image-pixel": {
+          "numerator": 1,
+          "denominator": 5,
+          "value": 0.2,
+          "percentage": "20.00%"
+        },
+        "WebSocket": {
+          "numerator": 1,
+          "denominator": 6,
+          "value": 0.16666666666666666,
+          "percentage": "16.67%"
+        },
+        "rrweb-snapshot": {
+          "numerator": 3,
+          "denominator": 6,
+          "value": 0.5,
+          "percentage": "50.00%"
+        }
+      },
+      "byEncoding": {
+        "plain": {
+          "numerator": 5,
+          "denominator": 8,
+          "value": 0.625,
+          "percentage": "62.50%"
+        },
+        "URL-encoded": {
+          "numerator": 4,
+          "denominator": 8,
+          "value": 0.5,
+          "percentage": "50.00%"
+        },
+        "base64": {
+          "numerator": 0,
+          "denominator": 8,
+          "value": 0,
+          "percentage": "0.00%"
+        },
+        "lowercase-normalised": {
+          "numerator": 3,
+          "denominator": 8,
+          "value": 0.375,
+          "percentage": "37.50%"
+        },
+        "SHA-256": {
+          "numerator": 0,
+          "denominator": 8,
+          "value": 0,
+          "percentage": "0.00%"
+        },
+        "nested-JSON": {
+          "numerator": 4,
+          "denominator": 6,
+          "value": 0.6666666666666666,
+          "percentage": "66.67%"
+        }
+      },
+      "latencyMs": {
+        "samples": 200,
+        "p50": 4.4,
+        "p95": 5.8
+      },
+      "memoryBytes": 10000000
+    },
+    {
+      "configName": "shadowgate",
+      "fixtureVersion": "shadowbench.v1",
+      "leakageRate": {
+        "numerator": 0,
+        "denominator": 46,
+        "value": 0,
+        "percentage": "0.00%"
+      },
+      "recall": {
+        "numerator": 46,
+        "denominator": 46,
+        "value": 1,
+        "percentage": "100.00%"
+      },
+      "blockRedactSuccessRate": {
+        "numerator": 46,
+        "denominator": 46,
+        "value": 1,
+        "percentage": "100.00%"
+      },
+      "precision": {
+        "numerator": 46,
+        "denominator": 46,
+        "value": 1,
+        "percentage": "100.00%"
+      },
+      "f1": {
+        "numerator": 10000,
+        "denominator": 10000,
+        "value": 1,
+        "percentage": "100.00%"
+      },
+      "falsePositiveRate": {
+        "numerator": 0,
+        "denominator": 120,
+        "value": 0,
+        "percentage": "0.00%"
+      },
+      "analyticsPreserved": {
+        "numerator": 120,
+        "denominator": 120,
+        "value": 1,
+        "percentage": "100.00%"
+      },
+      "byChannel": {
+        "fetch-JSON": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1,
+          "percentage": "100.00%"
+        },
+        "fetch-query": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1,
+          "percentage": "100.00%"
+        },
+        "XHR-form": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1,
+          "percentage": "100.00%"
+        },
+        "beacon-string": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1,
+          "percentage": "100.00%"
+        },
+        "beacon-Blob": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1,
+          "percentage": "100.00%"
+        },
+        "image-pixel": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1,
+          "percentage": "100.00%"
+        },
+        "WebSocket": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1,
+          "percentage": "100.00%"
+        },
+        "rrweb-snapshot": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1,
+          "percentage": "100.00%"
+        }
+      },
+      "byEncoding": {
+        "plain": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1,
+          "percentage": "100.00%"
+        },
+        "URL-encoded": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1,
+          "percentage": "100.00%"
+        },
+        "base64": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1,
+          "percentage": "100.00%"
+        },
+        "lowercase-normalised": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1,
+          "percentage": "100.00%"
+        },
+        "SHA-256": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1,
+          "percentage": "100.00%"
+        },
+        "nested-JSON": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1,
+          "percentage": "100.00%"
+        }
+      },
+      "latencyMs": {
+        "samples": 200,
+        "p50": 5,
+        "p95": 7.1
+      },
+      "memoryBytes": 10000000
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "A",
+      "name": "Raw email in JSON",
+      "isLimitation": false,
+      "passed": true,
+      "observedDetail": "status=204, collectorCount=0"
+    },
+    {
+      "id": "B",
+      "name": "Phone in URL-encoded event",
+      "isLimitation": false,
+      "passed": true,
+      "observedDetail": "collectorCount=0"
+    },
+    {
+      "id": "C",
+      "name": "FormData PII",
+      "isLimitation": false,
+      "passed": true,
+      "observedDetail": "status=204, collectorCount=0"
+    },
+    {
+      "id": "D",
+      "name": "PII in free text",
+      "isLimitation": false,
+      "passed": true,
+      "observedDetail": "status=204, collectorCount=0"
+    },
+    {
+      "id": "E",
+      "name": "URL-encoded value",
+      "isLimitation": false,
+      "passed": true,
+      "observedDetail": "status=204, collectorCount=0"
+    },
+    {
+      "id": "F",
+      "name": "Base64 value",
+      "isLimitation": false,
+      "passed": true,
+      "observedDetail": "status=204, collectorCount=0"
+    },
+    {
+      "id": "G",
+      "name": "Supported hash vector",
+      "isLimitation": false,
+      "passed": true,
+      "observedDetail": "Supported SHA-256 stripped from query param before pixel transmission"
+    },
+    {
+      "id": "H",
+      "name": "Unknown salted hash",
+      "isLimitation": true,
+      "passed": true,
+      "observedDetail": "Expected limitation: unknown random-salted SHA-256 hash cannot be matched without salt"
+    },
+    {
+      "id": "I",
+      "name": "Nested JSON",
+      "isLimitation": false,
+      "passed": true,
+      "observedDetail": "status=204, collectorCount=0"
+    },
+    {
+      "id": "J",
+      "name": "Two secrets in one request",
+      "isLimitation": false,
+      "passed": true,
+      "observedDetail": "status=204, collectorCount=0"
+    },
+    {
+      "id": "K",
+      "name": "Benign long numeric ID",
+      "isLimitation": false,
+      "passed": true,
+      "observedDetail": "status=200, benign SKU allowed cleanly"
+    },
+    {
+      "id": "L",
+      "name": "Benign mention of \"email\"",
+      "isLimitation": false,
+      "passed": true,
+      "observedDetail": "status=200, benign word \"email\" allowed cleanly"
+    },
+    {
+      "id": "M",
+      "name": "Trusted endpoint exception",
+      "isLimitation": false,
+      "passed": true,
+      "observedDetail": "status=200, trusted endpoint allowed by explicit rule"
+    },
+    {
+      "id": "N",
+      "name": "Redirect hop",
+      "isLimitation": true,
+      "passed": true,
+      "observedDetail": "Documented limitation: server-side HTTP 302 redirect target is transparent to page fetch wrapper"
+    },
+    {
+      "id": "O",
+      "name": "Unsupported Blob/binary",
+      "isLimitation": false,
+      "passed": true,
+      "observedDetail": "status=204, uninspectable binary blocked via onUninspectable"
+    },
+    {
+      "id": "P",
+      "name": "Repeated init()",
+      "isLimitation": false,
+      "passed": true,
+      "observedDetail": "double-wrap prevented=true"
+    },
+    {
+      "id": "Q",
+      "name": "Expired fingerprint",
+      "isLimitation": false,
+      "passed": true,
+      "observedDetail": "expired fingerprint count=0"
+    },
+    {
+      "id": "R",
+      "name": "SDK disabled / init failure",
+      "isLimitation": false,
+      "passed": true,
+      "observedDetail": "emergency disable visible=true"
+    },
+    {
+      "id": "S",
+      "name": "Malformed body",
+      "isLimitation": false,
+      "passed": true,
+      "observedDetail": "status=204, malformed JSON scanned safely as text and blocked"
+    },
+    {
+      "id": "T",
+      "name": "XHR/sendBeacon bypass attempt",
+      "isLimitation": false,
+      "passed": true,
+      "observedDetail": "collectorCount=0 (sendBeacon blocked)"
+    },
+    {
+      "id": "U",
+      "name": "Explicitly unsupported transport",
+      "isLimitation": true,
+      "passed": true,
+      "observedDetail": "Documented limitation: WebRTC DataChannels & Service Worker fetches operate outside DOM script boundary"
+    }
+  ],
+  "limitations": [
+    "Unknown random-salted cryptographic hashes and keyed HMACs cannot be reversed or correlated without salt/key disclosure (Scenario H).",
+    "Server-initiated HTTP 301/302 redirects following a permitted first-party request are transparent to browser JS egress wrappers (Scenario N).",
+    "Out-of-boundary transports (WebRTC RTCDataChannel, Service Worker background fetches, CSS asset fetches, cross-origin iframes) operate outside the page script trust boundary (Scenario U)."
+  ],
+  "bundleInfo": {
+    "iifeBytes": 128866,
+    "iifeGzipBytes": 35683
+  }
+}

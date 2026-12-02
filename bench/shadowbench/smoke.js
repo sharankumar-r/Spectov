@@ -1,25 +1,26 @@
 /**
- * ShadowBench Phase 1 Smoke Benchmark
- * Validates baseline execution overhead and micro-task timing.
+ * ShadowBench Smoke Benchmark (10-case Playwright + Collector subset under 60s)
  */
-import { performance } from 'node:perf_hooks';
+import { spawnSync } from 'node:child_process';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-console.log('[ShadowBench] Running smoke benchmark...');
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const rootDir = resolve(__dirname, '../..');
+const runnerPath = resolve(__dirname, 'src/run-bench.ts');
 
-const iterations = 10_000;
-const start = performance.now();
+const res = spawnSync(
+  process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm',
+  ['exec', 'tsx', runnerPath, '--smoke'],
+  {
+    cwd: rootDir,
+    stdio: 'inherit',
+    shell: true,
+    env: {
+      ...process.env,
+      PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH || 'D:\\ms-playwright',
+    },
+  },
+);
 
-let checksum = 0;
-for (let i = 0; i < iterations; i++) {
-  checksum += (i * 31) ^ (i >> 3);
-}
-
-const durationMs = performance.now() - start;
-const opsPerSec = Math.round((iterations / durationMs) * 1000);
-
-console.log(`[ShadowBench] Iterations: ${iterations}`);
-console.log(`[ShadowBench] Duration: ${durationMs.toFixed(3)} ms`);
-console.log(`[ShadowBench] Throughput: ${opsPerSec.toLocaleString()} ops/sec`);
-console.log(`[ShadowBench] Checksum: ${checksum}`);
-console.log('[ShadowBench] Smoke benchmark PASSED.');
-process.exit(0);
+process.exit(res.status ?? 1);

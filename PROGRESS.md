@@ -132,6 +132,31 @@ The following are prohibited by the working rules and threat model:
 6. [x] Verify `@axe-core/playwright` zero serious/critical violations on all 3 pages, generate visual screenshots in `e2e/__screenshots__/`, and pass `pnpm verify` exit 0.
 
 ---
+## Phase 7 Execution Plan (ShadowBench, Hardening, Docs & Submission Build)
+1. [x] Author ShadowBench unit & release tests (`bench/shadowbench/test/benchmark.test.ts`, `packages/shadowgate/test/release/release.test.ts`) checking fixed-seed determinism, exact hand-computed metrics math, zero hardcoded percentages, disclaimer/claims hygiene, and IIFE bundle output.
+2. [x] Implement full Playwright-driven ShadowBench (`bench/shadowbench/src/cases.ts`, `metrics.ts`, `run-bench.ts`): 46 matrix cases (8 channels x 6 encodings x 5 PII types), 21 named scenarios (A-U), 120 clean payloads, 4 baseline comparisons (`no-protection`, `domain-blocklist`, `raw-regex`, `shadowgate`), and 200+ in-page `performance.now()` latency runs.
+3. [x] Upgrade `pnpm bench:smoke` (`bench/shadowbench/smoke.js`) to run a 10-case Playwright+collector subset (< 60s) verifying dynamically that ShadowGate recall >= every baseline without hard-coded expectations.
+4. [x] Configure standalone minified IIFE bundle (`packages/shadowgate/tsup.config.ts`: 128,866 B raw / 35,683 B gzipped) and static CareNow build with serverless `BroadcastChannel` mock collector fallback (`pnpm build`).
+5. [x] Execute Firefox 134 Playwright E2E protection check (`pnpm e2e:firefox`: 2/2 passed) and generate `bench/results/results.json`, `bench/results/REPORT.md`, and `docs/COVERAGE.md` directly from benchmark outputs.
+6. [x] Finalize submission documentation (`README.md`, `docs/THREAT_MODEL.md`, `docs/ARCHITECTURE.md`, `docs/AI_DISCLOSURE.md`, `docs/DEMO_SCRIPT.md`, `PROGRESS.md`).
+
+---
+
+## Submission checklist
+- [x] Fresh clone installs and launches (`git clone`, `pnpm install`, `pnpm verify`, `pnpm dev`)
+- [x] Threat model defines protected assets and unsupported transports (`docs/THREAT_MODEL.md`)
+- [x] Only observed/registered fields are read (`taint/capture.ts`; zero global keylogging)
+- [x] `fetch`, `XHR`, `sendBeacon`, `forms`, `image`, and `WebSocket` all have unit, property, and E2E tests
+- [x] Detector has labelled positive and negative synthetic fixtures (`fixtures/detector.v1.json`: 120 pos / 120 neg)
+- [x] Supported transforms work and unknown salted hashes are explicitly marked unsupported (`docs/COVERAGE.md`)
+- [x] Actions follow policy configuration (`allow`, `redact`, `generalise`, `drop`, `block`, `log_only`)
+- [x] Mock collectors prove what arrived over the wire (`apps/collector` + `BroadcastChannel` static mode)
+- [x] False positives and added latency (p50 / p95 across 200+ runs) are measured (`bench/results/REPORT.md`)
+- [x] Raw secrets and reusable hashes never appear in logs, panel, receipt, reports, or exceptions
+- [x] All reported metrics are generated dynamically by `pnpm bench` and `pnpm detector:metrics`, never hard-coded
+- [x] Demo repeats identically from a clean state via `?shadowgate=on|off` and `/__reset`
+
+---
 ## CI / Verification Output Log
 
 ```text
@@ -140,14 +165,16 @@ The following are prohibited by the working rules and threat model:
 
 > shadowgate-monorepo@0.1.0 test D:\Spectov\Spectov
 > vitest run
- Test Files  28 passed (28)
-      Tests  415 passed (415)
+ Test Files  30 passed (30)
+      Tests  424 passed (424)
 
 > shadowgate-monorepo@0.1.0 e2e D:\Spectov\Spectov
 > playwright test
-  7 passed (25.8s)
+  7 passed (26.1s) [Chromium]
+  2 passed (15.1s) [Firefox via pnpm e2e:firefox]
 
 > shadowgate-monorepo@0.1.0 bench:smoke D:\Spectov\Spectov
 > node ./bench/shadowbench/smoke.js
-[ShadowBench] Smoke benchmark PASSED (1,46,17,746 ops/sec)
+[ShadowBench] shadowgate 10/10 (100.00% recall, 0.00% leakage, 0.00% FPR)
+[ShadowBench] SMOKE benchmark PASSED.
 ```

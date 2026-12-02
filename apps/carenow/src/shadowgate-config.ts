@@ -11,8 +11,16 @@ export const CARENOW_SHADOWGATE_CONFIG: ShadowGateConfig = {
       defaultAction: 'redact',
     },
     {
+      match: '*/__mock_collector/tr*',
+      defaultAction: 'redact',
+    },
+    {
       // Analytics: permit clean page views while redacting personal & health fields
       match: 'http://127.0.0.1:4400/analytics/*',
+      defaultAction: 'redact',
+    },
+    {
+      match: '*/__mock_collector/analytics/*',
       defaultAction: 'redact',
     },
     {
@@ -21,8 +29,16 @@ export const CARENOW_SHADOWGATE_CONFIG: ShadowGateConfig = {
       defaultAction: 'redact',
     },
     {
+      match: '*/__mock_collector/replay*',
+      defaultAction: 'redact',
+    },
+    {
       // Sentry error context sanitization
       match: 'http://127.0.0.1:4400/sentry/*',
+      defaultAction: 'redact',
+    },
+    {
+      match: '*/__mock_collector/sentry/*',
       defaultAction: 'redact',
     },
     {

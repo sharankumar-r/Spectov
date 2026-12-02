@@ -82,25 +82,29 @@ export function App() {
   };
 
   const handleConfirmBooking = async () => {
-    // 1. Authorized first-party booking API request
-    try {
-      const apiRes = await fetch('/api/book', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          patientName: form.name,
-          city: form.city,
-          slot: 'Next Available Telehealth Slot',
-        }),
-      });
-      if (apiRes.ok) {
-        const data = (await apiRes.json()) as { bookingId?: string };
-        setBookingId(data.bookingId || `CN-${Date.now()}`);
-      } else {
+    // 1. Authorized first-party booking API request (falls back seamlessly in static/Vercel deployment)
+    if (window.location.hostname !== '127.0.0.1' && window.location.hostname !== 'localhost') {
+      setBookingId(`CN-${Date.now()}`);
+    } else {
+      try {
+        const apiRes = await fetch('/api/book', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            patientName: form.name,
+            city: form.city,
+            slot: 'Next Available Telehealth Slot',
+          }),
+        });
+        if (apiRes.ok) {
+          const data = (await apiRes.json()) as { bookingId?: string };
+          setBookingId(data.bookingId || `CN-${Date.now()}`);
+        } else {
+          setBookingId(`CN-${Date.now()}`);
+        }
+      } catch {
         setBookingId(`CN-${Date.now()}`);
       }
-    } catch {
-      setBookingId(`CN-${Date.now()}`);
     }
 
     // 2. Third-party vendors attempting to capture consultation form data
