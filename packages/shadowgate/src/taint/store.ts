@@ -23,6 +23,14 @@ export interface TaintStoreOptions {
   maxPerValueBytes?: number;
 }
 
+export interface TaintSummaryEntry {
+  fingerprint: string;
+  type: SensitiveType;
+  addedAt: number;
+  fields: string[];
+  encodings: string[];
+}
+
 interface PrimaryEntry {
   id: string; // Ephemeral HMAC fingerprint
   type: SensitiveType;
@@ -200,6 +208,26 @@ export class TaintStore {
     }
 
     this.automaton.build();
+  }
+
+  /**
+   * Value-free view of the store for dashboards: type, field ids, variant encodings and a
+   * truncated ephemeral HMAC id. Never includes raw values or reusable (unkeyed) hashes.
+   */
+  public summary(): TaintSummaryEntry[] {
+    const fieldsByValue = new Map<string, string[]>();
+    for (const [fieldId, value] of this.fieldMap) {
+      const list = fieldsByValue.get(value) ?? [];
+      list.push(fieldId);
+      fieldsByValue.set(value, list);
+    }
+    return Array.from(this.entries, ([value, entry]) => ({
+      fingerprint: entry.id.slice(0, 12),
+      type: entry.type,
+      addedAt: entry.addedAt,
+      fields: fieldsByValue.get(value) ?? [],
+      encodings: Array.from(new Set(entry.variants.map((v) => v.encoding))),
+    }));
   }
 
   public size(): number {

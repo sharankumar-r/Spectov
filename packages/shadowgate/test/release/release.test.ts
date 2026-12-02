@@ -40,4 +40,16 @@ describe('Submission Release & Security Claims Hygiene', () => {
     const size = fs.statSync(iifePath).size;
     expect(size).toBeGreaterThan(1000);
   });
+
+  it('IIFE bundle exposes the instance as window.ShadowGate so the README 3-line integration works', async () => {
+    const vm = await import('node:vm');
+    const code = fs.readFileSync(path.join(rootDir, 'packages/shadowgate/dist/shadowgate.iife.js'), 'utf8');
+    const ctx: Record<string, unknown> = { console, TextEncoder, crypto: globalThis.crypto, URL, URLSearchParams, setTimeout, clearTimeout };
+    ctx.window = ctx;
+    ctx.self = ctx;
+    vm.createContext(ctx);
+    vm.runInContext(code, ctx);
+    expect(typeof (ctx.ShadowGate as { init?: unknown }).init).toBe('function');
+    expect(typeof (ctx.ShadowGateSDK as { generateReceipt?: unknown }).generateReceipt).toBe('function');
+  });
 });
