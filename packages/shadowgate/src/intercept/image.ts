@@ -1,7 +1,12 @@
 /**
  * Image Pixel Interceptor Module
  */
-import { recordInterception, type ChannelWrapper, globalChannelRegistry } from './registry.js';
+import {
+  recordInterception,
+  type ChannelWrapper,
+  type InterceptionDecision,
+  globalChannelRegistry,
+} from './registry.js';
 import { parseOutgoingPayload, sanitizeDestination } from '../payload/parse.js';
 
 let originalSrcDescriptor: PropertyDescriptor | undefined;
@@ -10,21 +15,32 @@ let originalImage: typeof window.Image | null = null;
 let isWrapped = false;
 let isSettingSrc = false;
 
-function recordImageEgress(url: string) {
+function recordImageEgress(url: string): InterceptionDecision {
   const start = performance.now();
   const cleanDestination = sanitizeDestination(url);
   const parsed = parseOutgoingPayload(null, url);
   const overhead = Math.max(0, performance.now() - start);
 
-  recordInterception({
+  return recordInterception({
     channel: 'image',
     destination: cleanDestination,
+    rawUrl: url,
     bytesBefore: url ? url.length : 0,
     bytesAfter: url ? url.length : 0,
     overheadMs: overhead,
     inspectable: parsed.inspectable,
     segments: parsed.segments,
   });
+}
+
+function triggerBlockedImageError(img: HTMLImageElement): void {
+  setTimeout(() => {
+    try {
+      img.dispatchEvent(new Event('error'));
+    } catch {
+      // Ignore event dispatch failures
+    }
+  }, 0);
 }
 
 export function interceptImage(): void {
@@ -53,11 +69,16 @@ export function interceptImage(): void {
 
       isSettingSrc = true;
       try {
-        recordImageEgress(value);
-        if (originalSrcDescriptor?.set) {
-          return originalSrcDescriptor.set.call(this, value);
+        const decision = recordImageEgress(value);
+        if (decision.action === 'block') {
+          triggerBlockedImageError(this);
+          return;
         }
-        return this.setAttribute('src', value);
+        const nextUrl = decision.modified && decision.modifiedUrl !== undefined ? decision.modifiedUrl : value;
+        if (originalSrcDescriptor?.set) {
+          return originalSrcDescriptor.set.call(this, nextUrl);
+        }
+        return this.setAttribute('src', nextUrl);
       } finally {
         isSettingSrc = false;
       }
@@ -73,7 +94,13 @@ export function interceptImage(): void {
     value: string,
   ) {
     if (name.toLowerCase() === 'src' && !isSettingSrc) {
-      recordImageEgress(value);
+      const decision = recordImageEgress(value);
+      if (decision.action === 'block') {
+        triggerBlockedImageError(this);
+        return;
+      }
+      const nextUrl = decision.modified && decision.modifiedUrl !== undefined ? decision.modifiedUrl : value;
+      return originalSetAttribute!.call(this, name, nextUrl);
     }
     return originalSetAttribute!.call(this, name, value);
   };

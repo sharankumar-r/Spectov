@@ -57,6 +57,7 @@ export const ShadowGateConfigSchema = z
       })
       .optional(),
     onError: z.enum(['fail-open', 'fail-closed']),
+    blockResponse: z.enum(['204', 'reject']).optional(),
     panel: z.boolean().optional(),
   })
   .refine(

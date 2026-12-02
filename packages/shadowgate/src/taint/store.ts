@@ -91,6 +91,7 @@ export class TaintStore {
       return;
     }
 
+    let evicted = false;
     // Enforce maxFingerprints size cap (evict oldest)
     if (this.entries.size >= this.maxEntries) {
       let oldestKey: string | null = null;
@@ -103,6 +104,7 @@ export class TaintStore {
       }
       if (oldestKey) {
         this.entries.delete(oldestKey);
+        evicted = true;
       }
     }
 
@@ -112,14 +114,19 @@ export class TaintStore {
       customTransforms: this.customTransforms,
     });
 
-    this.entries.set(processedValue, {
+    const newEntry: PrimaryEntry = {
       id,
       type,
       addedAt: Date.now(),
       variants,
-    });
+    };
+    this.entries.set(processedValue, newEntry);
 
-    this.rebuildAutomaton();
+    if (evicted) {
+      this.rebuildAutomaton();
+    } else {
+      this.addEntryVariantsToAutomaton(newEntry);
+    }
   }
 
   /**
@@ -127,8 +134,10 @@ export class TaintStore {
    */
   public async updateField(fieldId: string, value: string, type: SensitiveType): Promise<void> {
     const previousValue = this.fieldMap.get(fieldId);
+    let deletedPrevious = false;
     if (previousValue && previousValue !== value) {
       this.entries.delete(previousValue);
+      deletedPrevious = true;
     }
 
     if (!value || value.length < 4) {
@@ -139,6 +148,9 @@ export class TaintStore {
 
     this.fieldMap.set(fieldId, value);
     await this.taint(value, type);
+    if (deletedPrevious) {
+      this.rebuildAutomaton();
+    }
   }
 
   /**
@@ -168,19 +180,23 @@ export class TaintStore {
     }
   }
 
+  private addEntryVariantsToAutomaton(entry: PrimaryEntry): void {
+    for (const variant of entry.variants) {
+      const isHexHash = variant.encoding.includes('sha256') || variant.encoding.includes('sha1');
+      this.automaton.addPattern(variant.value, {
+        id: entry.id,
+        encoding: variant.encoding,
+        type: entry.type,
+        caseInsensitive: isHexHash,
+      });
+    }
+  }
+
   private rebuildAutomaton(): void {
     this.automaton.clear();
 
     for (const entry of this.entries.values()) {
-      for (const variant of entry.variants) {
-        const isHexHash = variant.encoding.includes('sha256') || variant.encoding.includes('sha1');
-        this.automaton.addPattern(variant.value, {
-          id: entry.id,
-          encoding: variant.encoding,
-          type: entry.type,
-          caseInsensitive: isHexHash,
-        });
-      }
+      this.addEntryVariantsToAutomaton(entry);
     }
 
     this.automaton.build();

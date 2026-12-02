@@ -1,9 +1,11 @@
-import type { Channel } from '../schema.js';
+import type { Action, Channel } from '../schema.js';
 import type { ScannableSegment } from '../payload/parse.js';
 
 export interface InterceptionEvent {
   channel: Channel;
   destination: string;
+  rawUrl?: string;
+  rawBody?: unknown;
   bytesBefore: number;
   bytesAfter: number;
   overheadMs: number;
@@ -11,18 +13,42 @@ export interface InterceptionEvent {
   segments?: ScannableSegment[];
 }
 
-export type InterceptionHandler = (event: InterceptionEvent) => void;
+export interface InterceptionDecision {
+  action: Action;
+  modified: boolean;
+  modifiedUrl?: string;
+  modifiedBody?: unknown;
+  blockResponse?: '204' | 'reject';
+}
+
+export type InterceptionHandler = (event: InterceptionEvent) => InterceptionDecision | void;
 
 let activeHandler: InterceptionHandler | null = null;
+let enforcementActive = false;
 
 export function setInterceptionHandler(handler: InterceptionHandler | null): void {
   activeHandler = handler;
 }
 
-export function recordInterception(event: InterceptionEvent): void {
+export function setEnforcementActive(active: boolean): void {
+  enforcementActive = active;
+}
+
+export function isEnforcementActive(): boolean {
+  return enforcementActive;
+}
+
+export function recordInterception(event: InterceptionEvent): InterceptionDecision {
   if (activeHandler) {
-    activeHandler(event);
+    const res = activeHandler(event);
+    if (res) {
+      return res;
+    }
   }
+  return {
+    action: 'allow',
+    modified: false,
+  };
 }
 
 export interface ChannelWrapper {

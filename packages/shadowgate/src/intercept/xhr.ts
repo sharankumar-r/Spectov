@@ -13,7 +13,7 @@ interface XhrMeta {
   url: string;
   method: string;
   async: boolean;
-  headers: Record<string, string>;
+  headers: Array<[string, string]>;
 }
 
 const xhrMetadata = new WeakMap<XMLHttpRequest, XhrMeta>();
@@ -35,7 +35,7 @@ export function interceptXHR(): void {
       method,
       url: typeof url === 'string' ? url : url.toString(),
       async: async !== false,
-      headers: {},
+      headers: [],
     });
     return (originalOpen as any).apply(this, args);
   };
@@ -47,7 +47,7 @@ export function interceptXHR(): void {
     const [name, value] = args;
     const meta = xhrMetadata.get(this);
     if (meta) {
-      meta.headers[name.toLowerCase()] = value;
+      meta.headers.push([name, value]);
     }
     return originalSetRequestHeader!.apply(this, args);
   };
@@ -65,15 +65,45 @@ export function interceptXHR(): void {
     const parsed = parseOutgoingPayload(body, destination);
     const overhead = Math.max(0, performance.now() - start);
 
-    recordInterception({
+    const decision = recordInterception({
       channel: 'xhr',
       destination: cleanDestination,
+      rawUrl: destination,
+      rawBody: body,
       bytesBefore: parsed.totalBytes,
       bytesAfter: parsed.totalBytes,
       overheadMs: overhead,
       inspectable: parsed.inspectable,
       segments: parsed.segments,
     });
+
+    if (decision.action === 'block') {
+      try {
+        Object.defineProperty(this, 'readyState', { value: 4, configurable: true });
+        Object.defineProperty(this, 'status', { value: 0, configurable: true });
+        this.dispatchEvent(new Event('readystatechange'));
+        this.dispatchEvent(new Event('error'));
+        this.dispatchEvent(new Event('loadend'));
+      } catch {
+        // Ignore event dispatch failures in restricted environments
+      }
+      return;
+    }
+
+    if (decision.modified) {
+      if (decision.modifiedUrl && meta && decision.modifiedUrl !== meta.url) {
+        (originalOpen as any).call(this, meta.method, decision.modifiedUrl, meta.async);
+        for (const [hName, hVal] of meta.headers) {
+          try {
+            originalSetRequestHeader!.call(this, hName, hVal);
+          } catch {
+            // ignore header replay errors
+          }
+        }
+      }
+      const nextBody = decision.modifiedBody !== undefined ? decision.modifiedBody : body;
+      return originalSend!.call(this, nextBody as any);
+    }
 
     return originalSend!.apply(this, args);
   };

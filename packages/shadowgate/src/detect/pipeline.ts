@@ -16,6 +16,7 @@ export interface DetectorPipelineOptions {
   perTypeConfidence?: Partial<Record<SensitiveType, number>>;
   customRecognisers?: CustomRecogniser[];
   maxPayloadBytes?: number;
+  onTransientMatch?: (finding: Finding, matchedValue: string) => void;
 }
 
 export interface DetectorPipelineResult {
@@ -51,6 +52,7 @@ export function runDetectorPipeline(
   const maxPayloadBytes = options.maxPayloadBytes ?? 65536;
 
   const findings: Finding[] = [];
+  const matchedLookup = new WeakMap<Finding, string>();
   let inspectable: 'yes' | 'partial' | 'no' = 'yes';
 
   for (const segment of segments) {
@@ -70,18 +72,21 @@ export function runDetectorPipeline(
     // 2. Custom Configured Regex Recognisers
     if (options.customRecognisers) {
       for (const custom of options.customRecognisers) {
-        if (custom.pattern.test(text)) {
+        const m = custom.pattern.exec(text);
+        if (m) {
           // Verify allowlist on match
-          if (allowlistSet.has(text)) continue;
+          if (allowlistSet.has(text) || allowlistSet.has(m[0])) continue;
 
-          findings.push({
+          const finding: Finding = {
             type: custom.type,
             via: 'recogniser',
             encoding: 'raw',
             location: segment.location,
             confidence: custom.confidence ?? 0.9,
             reason: custom.reason ?? `Custom recogniser pattern matched for ${custom.type}`,
-          });
+          };
+          findings.push(finding);
+          matchedLookup.set(finding, m[0]);
         }
       }
     }
@@ -93,8 +98,12 @@ export function runDetectorPipeline(
 
     const recMatches = scanDeterministicRecognisers(text);
     for (const match of recMatches) {
-      // Ignore if on allowlist
-      if (match.matchedText && allowlistSet.has(match.matchedText)) {
+      // Ignore if on allowlist (either raw or normalized)
+      if (
+        match.matchedText &&
+        (allowlistSet.has(match.matchedText) ||
+          allowlistSet.has(match.matchedText.replace(/[\s-]/g, '')))
+      ) {
         continue;
       }
 
@@ -113,14 +122,18 @@ export function runDetectorPipeline(
       const finalConfidence = configuredConfidence ?? match.confidence;
 
       // Ensure no raw value is preserved in the finding or reason
-      findings.push({
+      const finding: Finding = {
         type: match.type,
         via: 'recogniser',
         encoding: 'raw',
         location: segment.location,
         confidence: finalConfidence,
         reason: match.reason,
-      });
+      };
+      findings.push(finding);
+      if (match.matchedText) {
+        matchedLookup.set(finding, match.matchedText);
+      }
     }
 
     // 4. Contextual Field Name Matching
@@ -131,27 +144,33 @@ export function runDetectorPipeline(
           (f) => f.type === ctx.type && f.location === segment.location,
         );
         if (!alreadyDetected && text.trim().length > 0) {
-          findings.push({
+          const finding: Finding = {
             type: ctx.type,
             via: 'recogniser',
             encoding: 'raw',
             location: segment.location,
             confidence: ctx.defaultConfidence,
             reason: `Contextual field name indicates ${ctx.type}`,
-          });
+          };
+          findings.push(finding);
+          matchedLookup.set(finding, text);
         }
       }
     }
   }
 
-  // Deduplicate findings by type + location
+  // Deduplicate findings by type + location + transient matched span
   const uniqueFindings: Finding[] = [];
   const seenKey = new Set<string>();
   for (const f of findings) {
-    const key = `${f.type}|${f.location}`;
+    const matchedVal = matchedLookup.get(f) ?? '';
+    const key = `${f.type}|${f.location}|${matchedVal}`;
     if (!seenKey.has(key)) {
       seenKey.add(key);
       uniqueFindings.push(f);
+      if (matchedVal) {
+        options.onTransientMatch?.(f, matchedVal);
+      }
     }
   }
 

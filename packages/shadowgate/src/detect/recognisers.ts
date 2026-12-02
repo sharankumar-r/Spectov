@@ -33,7 +33,7 @@ export function recogniseAadhaar(text: string): RecogniserMatch | null {
     type: 'AADHAAR',
     confidence: 1.0,
     reason: 'Valid 12-digit Aadhaar format with verified Verhoeff checksum',
-    matchedText: digitsOnly,
+    matchedText: trimmed,
   };
 }
 
@@ -155,7 +155,7 @@ export function recognisePhoneIN(text: string): RecogniserMatch | null {
       type: 'PHONE_IN',
       confidence: 0.9,
       reason: 'Valid Indian mobile phone number (10 digits starting 6-9)',
-      matchedText: nationalNumber,
+      matchedText: trimmed,
     };
   }
   return null;
@@ -175,7 +175,7 @@ export function recogniseCard(text: string): RecogniserMatch | null {
       type: 'CARD',
       confidence: 0.95,
       reason: 'Valid payment card number with verified Luhn checksum',
-      matchedText: digits,
+      matchedText: trimmed,
     };
   }
   return null;

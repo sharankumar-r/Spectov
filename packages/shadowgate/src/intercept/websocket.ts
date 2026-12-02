@@ -21,8 +21,8 @@ export function interceptWebSocket(): void {
 
     let bytes = 0;
     let inspectable: 'yes' | 'partial' | 'no' = 'yes';
-
     let segments = undefined;
+
     if (typeof data === 'string') {
       bytes = data.length;
       const parsed = parseOutgoingPayload(data, destination);
@@ -40,15 +40,26 @@ export function interceptWebSocket(): void {
 
     const overhead = Math.max(0, performance.now() - start);
 
-    recordInterception({
+    const decision = recordInterception({
       channel: 'websocket',
       destination: cleanDestination,
+      rawUrl: destination,
+      rawBody: typeof data === 'string' ? data : undefined,
       bytesBefore: bytes,
       bytesAfter: bytes,
       overheadMs: overhead,
       inspectable,
       segments,
     });
+
+    if (decision.action === 'block') {
+      // Dropped silently per block semantics for WebSocket.send
+      return;
+    }
+
+    if (decision.modified && decision.modifiedBody !== undefined) {
+      return originalWebSocketSend!.call(this, decision.modifiedBody as any);
+    }
 
     return originalWebSocketSend!.call(this, data);
   };

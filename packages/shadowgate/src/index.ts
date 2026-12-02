@@ -8,7 +8,13 @@ import {
   createEgressEvent,
 } from './schema.js';
 import { PolicyEngine } from './policy/engine.js';
-import { globalChannelRegistry, setInterceptionHandler } from './intercept/registry.js';
+import { transformPayload } from './policy/transform.js';
+import {
+  globalChannelRegistry,
+  setInterceptionHandler,
+  setEnforcementActive,
+  type InterceptionDecision,
+} from './intercept/registry.js';
 import './intercept/fetch.js';
 import './intercept/beacon.js';
 import './intercept/xhr.js';
@@ -25,6 +31,9 @@ import { EgressPanel } from './ui/panel.js';
 
 export * from './schema.js';
 export { PolicyEngine } from './policy/engine.js';
+export { matchUrlPattern, isFirstPartyOrigin } from './policy/match.js';
+export { generaliseValue } from './policy/generalise.js';
+export { transformPayload, redactPayload } from './policy/transform.js';
 export { AuditLedger } from './ledger/ledger.js';
 export { generateReceipt } from './ledger/receipt.js';
 export { TaintStore } from './taint/store.js';
@@ -35,6 +44,18 @@ export { validateGSTIN, generateGSTINCheckDigit } from './detect/gstin.js';
 export * from './detect/recognisers.js';
 export * from './detect/pipeline.js';
 export { NerClient } from './detect/ner-client.js';
+export * from './adapters/rrweb.js';
+
+function computeBodyByteLength(body: unknown, fallback: number): number {
+  if (body === null || body === undefined) return fallback;
+  if (typeof body === 'string') return body.length;
+  if (body instanceof ArrayBuffer || ArrayBuffer.isView(body)) return body.byteLength;
+  if (typeof Blob !== 'undefined' && body instanceof Blob) return body.size;
+  if (typeof URLSearchParams !== 'undefined' && body instanceof URLSearchParams) {
+    return body.toString().length;
+  }
+  return fallback;
+}
 
 class ShadowGateInstance {
   private config: ShadowGateConfig | null = null;
@@ -46,6 +67,7 @@ class ShadowGateInstance {
   private enabled = false;
   private registeredSelectors = new Set<string>();
   private observerCleanup: (() => void) | null = null;
+  private detectorOverride: (() => void) | null = null;
 
   public init(config: ShadowGateConfig): void {
     const validated = validateConfig(config);
@@ -84,88 +106,157 @@ class ShadowGateInstance {
       });
     }
 
-    // Set up central interception handler for audit ledger
-    setInterceptionHandler((event) => {
-      if (!this.enabled) return;
+    // Set up central synchronous interception + enforcement handler
+    setInterceptionHandler((event): InterceptionDecision => {
+      if (!this.enabled || !this.config || !this.policyEngine) {
+        return { action: 'allow', modified: false };
+      }
 
       const origin =
         typeof window !== 'undefined' && window.location?.origin
           ? window.location.origin
           : '';
 
-      const isFirstParty =
-        this.config?.firstPartyOrigins.some((fpo) => {
-          try {
-            return event.destination.startsWith(fpo);
-          } catch {
-            return false;
+      try {
+        if (this.detectorOverride) {
+          this.detectorOverride();
+        }
+
+        const findings: Finding[] = [];
+        // Transient map linking findings -> matched substring only for local redaction (never persisted/logged)
+        const matchedValues = new Map<Finding, string>();
+
+        if (event.segments && event.segments.length > 0) {
+          // 1. Taint Scanner
+          for (const segment of event.segments) {
+            const matches = this.taintStore.scan(segment.text);
+            for (const match of matches) {
+              const finding: Finding = {
+                type: match.type,
+                via: 'taint',
+                encoding: match.encoding,
+                location: segment.location,
+                confidence: 1.0,
+                reason: `Observed value taint match (${match.encoding})`,
+              };
+              findings.push(finding);
+              matchedValues.set(finding, match.pattern);
+            }
           }
-        }) ?? false;
 
-      const action = isFirstParty
-        ? 'allow'
-        : this.config?.mode === 'monitor'
-          ? 'log_only'
-          : 'allow';
-      const reason = isFirstParty
-        ? 'first_party'
-        : this.config?.mode === 'monitor'
-          ? 'monitor_mode'
-          : 'rule_match';
+          // 2. Deterministic Detector Pipeline
+          const detectorResult = runDetectorPipeline(event.segments, {
+            minConfidence: this.config.minConfidence,
+            lowConfidenceAction: this.config.lowConfidenceAction,
+            maxPayloadBytes: this.config.maxPayloadBytes,
+            onTransientMatch: (df, matchedText) => {
+              const alreadyTainted = findings.some(
+                (f) => f.type === df.type && f.location === df.location,
+              );
+              if (!alreadyTainted) {
+                matchedValues.set(df, matchedText);
+              }
+            },
+          });
 
-      // Scan all payload segments for taint matches and deterministic recognisers
-      const findings: Finding[] = [];
-      if (event.segments && event.segments.length > 0) {
-        // 1. Taint Scanner
-        for (const segment of event.segments) {
-          const matches = this.taintStore.scan(segment.text);
-          for (const match of matches) {
-            findings.push({
-              type: match.type,
-              via: 'taint',
-              encoding: match.encoding,
-              location: segment.location,
-              confidence: 1.0,
-              reason: `Observed value taint match (${match.encoding})`,
-            });
+          for (const df of detectorResult.findings) {
+            const duplicate = findings.some(
+              (f) => f.type === df.type && f.location === df.location,
+            );
+            if (!duplicate) {
+              findings.push(df);
+            }
           }
         }
 
-        // 2. Deterministic Detector Pipeline
-        const detectorResult = runDetectorPipeline(event.segments, {
-          minConfidence: this.config?.minConfidence,
-          lowConfidenceAction: this.config?.lowConfidenceAction,
-          maxPayloadBytes: this.config?.maxPayloadBytes,
+        // 3. Evaluate Deterministic Policy Engine
+        const evaluated = this.policyEngine.evaluateRequest({
+          destination: event.destination,
+          channel: event.channel,
+          inspectable: event.inspectable,
+          findings,
+          matchedValues,
         });
 
-        // Deduplicate findings between taint and detector
-        for (const df of detectorResult.findings) {
-          const duplicate = findings.some(
-            (f) => f.type === df.type && f.location === df.location,
-          );
-          if (!duplicate) {
-            findings.push(df);
+        let modified = false;
+        let modifiedUrl: string | undefined;
+        let modifiedBody: unknown;
+        let bytesAfter = event.bytesAfter;
+
+        if (evaluated.overallAction === 'block') {
+          bytesAfter = 0;
+        } else if (
+          evaluated.overallAction === 'redact' ||
+          evaluated.overallAction === 'generalise' ||
+          evaluated.overallAction === 'drop'
+        ) {
+          const transformed = transformPayload({
+            url: event.rawUrl ?? event.destination,
+            body: event.rawBody,
+            findingActions: evaluated.findingActions,
+          });
+          modified = transformed.modified;
+          modifiedUrl = transformed.url;
+          modifiedBody = transformed.body;
+          if (modified) {
+            bytesAfter = computeBodyByteLength(modifiedBody, event.bytesAfter);
           }
         }
+
+        // 4. Record zero-secret audit event
+        const egressEvent = createEgressEvent({
+          channel: event.channel,
+          destination: event.destination,
+          origin,
+          findings,
+          action: evaluated.overallAction,
+          reason: evaluated.reason,
+          bytesBefore: event.bytesBefore,
+          bytesAfter,
+          overheadMs: event.overheadMs,
+          inspectable: event.inspectable,
+        });
+        this.auditLedger.record(egressEvent);
+
+        return {
+          action: evaluated.overallAction,
+          modified,
+          modifiedUrl,
+          modifiedBody,
+          blockResponse: this.config.blockResponse ?? '204',
+        };
+      } catch {
+        // Error handling governed by per-destination or fallback onError setting (zero secret logging)
+        const failureMode = this.policyEngine.getDestinationFailureMode(event.destination);
+        const failAction = failureMode === 'fail-closed' ? 'block' : 'allow';
+        const failReason =
+          failureMode === 'fail-closed'
+            ? 'error_fail_closed: Inspection error aborted outbound transmission'
+            : 'error_fail_open_warning: Inspection error encountered; request sent unchanged';
+
+        const errEvent = createEgressEvent({
+          channel: event.channel,
+          destination: event.destination,
+          origin,
+          findings: [],
+          action: failAction,
+          reason: failReason,
+          bytesBefore: event.bytesBefore,
+          bytesAfter: failAction === 'block' ? 0 : event.bytesBefore,
+          overheadMs: event.overheadMs,
+          inspectable: 'no',
+        });
+        this.auditLedger.record(errEvent);
+
+        return {
+          action: failAction,
+          modified: false,
+          blockResponse: this.config.blockResponse ?? '204',
+        };
       }
-
-      const egressEvent = createEgressEvent({
-        channel: event.channel,
-        destination: event.destination,
-        origin,
-        findings,
-        action,
-        reason,
-        bytesBefore: event.bytesBefore,
-        bytesAfter: event.bytesAfter,
-        overheadMs: event.overheadMs,
-        inspectable: event.inspectable,
-      });
-
-      this.auditLedger.record(egressEvent);
     });
 
-    // Duplicate-init protection: only install if not already installed
+    // Duplicate-init protection: only install wrappers if not already installed
     if (!this.initialized) {
       globalChannelRegistry.installAll();
     }
@@ -176,6 +267,7 @@ class ShadowGateInstance {
 
     this.initialized = true;
     this.enabled = true;
+    setEnforcementActive(this.config.mode === 'enforce');
   }
 
   public registerField(selector: string, _options?: object): void {
@@ -191,9 +283,17 @@ class ShadowGateInstance {
   }
 
   public getStatus(): object {
+    const policyState = !this.initialized
+      ? 'uninitialized'
+      : !this.enabled
+        ? 'disabled'
+        : this.config?.mode ?? 'uninitialized';
+
     return {
       initialized: this.initialized,
       enabled: this.enabled,
+      disabled: !this.enabled,
+      policyState,
       mode: this.config?.mode ?? 'uninitialized',
       registeredSelectors: Array.from(this.registeredSelectors),
       policyCount: this.config?.policies.length ?? 0,
@@ -202,11 +302,13 @@ class ShadowGateInstance {
 
   public disable(): void {
     this.enabled = false;
+    setEnforcementActive(false);
   }
 
   public enable(): void {
     if (this.initialized) {
       this.enabled = true;
+      setEnforcementActive(this.config?.mode === 'enforce');
     }
   }
 
@@ -221,12 +323,21 @@ class ShadowGateInstance {
     );
   }
 
+  /**
+   * Internal testing hook to inject detector failure scenarios (fail-open / fail-closed verification).
+   */
+  public __setDetectorOverride(fn: (() => void) | null): void {
+    this.detectorOverride = fn;
+  }
+
   public destroy(): void {
     if (this.observerCleanup) {
       this.observerCleanup();
       this.observerCleanup = null;
     }
 
+    this.detectorOverride = null;
+    setEnforcementActive(false);
     setInterceptionHandler(null);
     globalChannelRegistry.uninstallAll();
 

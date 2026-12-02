@@ -70,3 +70,16 @@ ShadowGate implements bounded, ahead-of-time transformation-aware string matchin
 1. **No Arbitrary Hash Inversion**: ShadowGate does **not** claim to reverse arbitrary cryptographic one-way hashes. Detection operates by forward-computing unsalted SHA-256/SHA-1 digests of observed input tokens ahead-of-time in volatile memory and matching their hex signatures in egress traffic.
 2. **Salted Hashes and Keyed HMACs**: Third-party trackers utilizing private random salts or server-held secret keys produce cryptographically irreversible digests that cannot be correlated without key disclosure. ShadowGate explicitly reports these as undetected, without false-positive claims.
 3. **Ephemeral In-Memory HMAC Identifiers**: Plain unsalted hashes of emails or phone numbers can be dictionary-attacked. To prevent persistent fingerprinting across browsing sessions, ShadowGate generates a volatile random-key WebCrypto HMAC key on session startup. This key is never stored, persisted, or exported.
+
+---
+
+## 5. Policy Enforcement & Channel Semantics (Phase 5)
+
+| Action | Channel Behavior & Structural Guarantee | Reference |
+| :--- | :--- | :--- |
+| `allow` / `log_only` | Forward original destination and payload untouched (first-party defaults to `allow` with audit logging) | [`policy/engine.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/src/policy/engine.ts) |
+| `redact` | Replace matched sensitive values with `[REDACTED:<TYPE>]` (`""` in hash positions), preserving valid JSON/form-encoding/FormData | [`policy/transform.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/src/policy/transform.ts) |
+| `generalise` | Generalise precision: DOB -> age band, Address -> city, Phone -> last 2 digits (`********XX`) | [`policy/generalise.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/src/policy/generalise.ts) |
+| `drop` | Remove sensitive object keys, URL query params, or form fields while keeping safe fields | [`policy/transform.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/src/policy/transform.ts) |
+| `block` | `fetch`: resolve HTTP 204 (or reject); `XHR`: readyState 4 / status 0; `sendBeacon`: return `true`; `image`: dispatch `error`; `WebSocket.send`: silent drop; `form`: prevent submit | [`policy/enforce.test.ts`](file:///d:/Spectov/Spectov/packages/shadowgate/test/policy/enforce.test.ts) |
+| `REVIEW` (Unsupported) | Intentionally unsupported & listed under Proposed: synchronous DOM egress APIs cannot pause execution for human review | [`docs/ARCHITECTURE.md`](file:///d:/Spectov/Spectov/docs/ARCHITECTURE.md) |

@@ -20,6 +20,9 @@ The following are prohibited by the working rules and threat model:
 - Model training / fine-tuning
 - Multi-tenant dashboard
 
+### Proposed (Deferred / Intentionally Unsupported in Client Runtime)
+- **Interactive `REVIEW` Action**: Blocking outbound browser transmissions on an interactive human confirmation modal cannot be supported safely across synchronous DOM/egress APIs (`navigator.sendBeacon`, `HTMLImageElement.src`, synchronous `XMLHttpRequest.send`) without deadlocking host scripts or silently failing. Listed here for potential asynchronous Service-Worker or developer-extension workflows outside core SDK scope.
+
 ### In-Scope (Phase 1: Foundation, Threat Model & Verification Harness)
 - Monorepo structure using pnpm workspaces and strict TypeScript ("strict": true, "noUncheckedIndexedAccess": true).
 - Complete documentation: `THREAT_MODEL.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `COVERAGE.md`, `AI_DISCLOSURE.md`, `DEMO_SCRIPT.md`.
@@ -108,38 +111,55 @@ The following are prohibited by the working rules and threat model:
 
 ---
 
+## Phase 5 Execution Plan (Policy Engine & Enforcement)
+1. [x] Author failing tests first across `policy/match.test.ts`, `policy/transform.test.ts`, `policy/enforce.test.ts`, `adapters/rrweb.test.ts`, and `e2e/enforcement.spec.ts` (observed 49 unit/property test failures and E2E enforcement failure before implementation).
+2. [x] Implement `policy/match.ts`: WHATWG `URL` parser, case/trailing-dot normalization, port comparison, strict `*.example.com` true-subdomain matching rejecting `evil-example.com` and `example.com.evil.net`, and `isFirstPartyOrigin`.
+3. [x] Implement `policy/engine.ts`: deterministic policy evaluation (first match wins, required fallback `*`, `perType` overrides, `lowConfidenceAction`, `onUninspectable`, per-destination `onError`, detailed reasons). Document `REVIEW` as unsupported/Proposed.
+4. [x] Implement `policy/generalise.ts` & `policy/transform.ts`: age bands for DOB, city extraction for ADDRESS, last-2-digits masking for PHONE_IN; structural preservation across URL query, nested JSON, form-encoded strings, `URLSearchParams`, `FormData`, ArrayBuffer/Uint8Array, and plain text; empty string replacement for redacted hash positions.
+5. [x] Implement per-channel enforcement semantics (`fetch`, `xhr`, `beacon`, `image`, `websocket`, `form`) including async `sendBeacon` Blob re-dispatch via keepalive `fetch`, `ShadowGate.disable()` emergency pass-through, and error containment (`fail-open`/`fail-closed`).
+6. [x] Implement `adapters/rrweb.ts` exporting `maskInputFn`, `maskTextFn`, `createRrwebOptions`, and `wrapRrwebRecord`.
+7. [x] Write Security Decision Table into `docs/ARCHITECTURE.md` and update `docs/COVERAGE.md`.
+8. [x] Pass full verification gate (`pnpm verify` exit 0), including Playwright E2E control & protection specs.
+
+---
+
 ## CI / Verification Output Log
 
-`	ext
-> shadowgate-monorepo@0.1.0 verify D:\Spectov\Spectov
+\	ext
+> shadowgate-monorepo@0.1.0 verify D:\\Spectov\\Spectov
 > pnpm typecheck && pnpm lint && pnpm test && pnpm e2e && pnpm bench:smoke
 
-> shadowgate-monorepo@0.1.0 typecheck D:\Spectov\Spectov
+> shadowgate-monorepo@0.1.0 typecheck D:\\Spectov\\Spectov
 > tsc --build
 
-> shadowgate-monorepo@0.1.0 lint D:\Spectov\Spectov
+> shadowgate-monorepo@0.1.0 lint D:\\Spectov\\Spectov
 > eslint .
 
-> shadowgate-monorepo@0.1.0 test D:\Spectov\Spectov
+> shadowgate-monorepo@0.1.0 test D:\\Spectov\\Spectov
 > vitest run
 
  RUN  v3.0.5 D:/Spectov/Spectov
 
- Test Files  22 passed (22)
-      Tests  359 passed (359)
-   Duration  6.93s
+ Test Files  26 passed (26)
+      Tests  411 passed (411)
+   Duration  12.80s
 
-> shadowgate-monorepo@0.1.0 e2e D:\Spectov\Spectov
+> shadowgate-monorepo@0.1.0 e2e D:\\Spectov\\Spectov
 > playwright test
 
-  ok 1 [chromium] › e2e\collector.spec.ts:13:3 › all six channels send one request (986ms)
-  ok 2 [chromium] › e2e\collector.spec.ts:197:3 › ordering proof: interception records event before/at transmission (135ms)
-  2 passed (4.5s)
+  ok 1 [chromium] › e2e\\collector.spec.ts:13:3 › all six channels send one request (1.5s)
+  ok 2 [chromium] › e2e\\collector.spec.ts:197:3 › ordering proof: interception records event before/at transmission (340ms)
+  ok 3 [chromium] › e2e\\enforcement.spec.ts:16:3 › control test: with ShadowGate OFF, collector receives raw email, phone, and symptom text (615ms)
+  ok 4 [chromium] › e2e\\enforcement.spec.ts:55:3 › protection test: with ShadowGate ON (enforce), collector receives ZERO tainted values in any encoding while safe analytics still arrive (915ms)
+  4 passed (11.4s)
 
-> shadowgate-monorepo@0.1.0 bench:smoke D:\Spectov\Spectov
+> shadowgate-monorepo@0.1.0 bench:smoke D:\\Spectov\\Spectov
 > node ./bench/shadowbench/smoke.js
 
+[ShadowBench] Running smoke benchmark...
 [ShadowBench] Iterations: 10000
-[ShadowBench] Throughput: 4,91,40,049 ops/sec
+[ShadowBench] Duration: 0.545 ms
+[ShadowBench] Throughput: 1,83,35,167 ops/sec
+[ShadowBench] Checksum: 1549870024
 [ShadowBench] Smoke benchmark PASSED.
-`
+\\n

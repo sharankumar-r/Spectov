@@ -28,6 +28,7 @@ class TrieNode {
   public children = new Map<string, TrieNode>();
   public failure: TrieNode | null = null;
   public outputs: StoredPattern[] = [];
+  public failureOutputs: StoredPattern[] = [];
 }
 
 export class AhoCorasickAutomaton {
@@ -77,6 +78,7 @@ export class AhoCorasickAutomaton {
     // Root children failure links point to root
     for (const child of this.root.children.values()) {
       child.failure = this.root;
+      child.failureOutputs = [];
       queue.push(child);
     }
 
@@ -90,9 +92,10 @@ export class AhoCorasickAutomaton {
         }
 
         nextNode.failure = fallback ? fallback.children.get(char)! : this.root;
-        if (nextNode.failure.outputs.length > 0) {
-          nextNode.outputs.push(...nextNode.failure.outputs);
-        }
+        nextNode.failureOutputs = [
+          ...nextNode.failure.outputs,
+          ...nextNode.failure.failureOutputs,
+        ];
 
         queue.push(nextNode);
       }
@@ -123,17 +126,19 @@ export class AhoCorasickAutomaton {
         current = this.root;
       } else {
         current = current.children.get(char)!;
-        if (current.outputs.length > 0) {
-          for (const out of current.outputs) {
-            matches.push({
-              pattern: out.pattern,
-              index: i - out.pattern.length + 1,
-              end: i + 1,
-              id: out.id,
-              encoding: out.encoding,
-              type: out.type,
-            });
-          }
+        const combinedOutputs =
+          current.failureOutputs.length > 0
+            ? [...current.outputs, ...current.failureOutputs]
+            : current.outputs;
+        for (const out of combinedOutputs) {
+          matches.push({
+            pattern: out.pattern,
+            index: i - out.pattern.length + 1,
+            end: i + 1,
+            id: out.id,
+            encoding: out.encoding,
+            type: out.type,
+          });
         }
       }
     }

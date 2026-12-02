@@ -111,10 +111,25 @@ flowchart TD
 
 ### 3.5 Policy Engine (`src/policy/`)
 
-- Matches destination URLs against user-configured origin patterns (e.g., `*.google-analytics.com`, `connect.facebook.net`, `*.sentry.io`, fallback `*`).
+- Matches destination URLs against user-configured origin patterns (e.g., `*.google-analytics.com`, `connect.facebook.net`, `*.sentry.io`, fallback `*`) using WHATWG `URL` normalization (case-insensitive, trailing-dot stripped, explicit port enforcement, safe true-subdomain matching).
 - Determines the target action: `allow`, `redact`, `generalise`, `drop`, `block`, `log_only`.
 - Supports per-type overrides (e.g., allow `EMAIL` to first-party endpoints, but `redact` or `drop` for third-party trackers).
-- Enforces fail-open or fail-closed handling based on configuration when uninspectable content or evaluation errors occur.
+- Enforces `onUninspectable` (`allow`, `block`, `log_only`) and `onError` (`fail-open`, `fail-closed` with per-destination overrides) deterministically.
+- **`REVIEW` Action (Unsupported / Proposed)**: Interactive pause-and-review prompts are intentionally not implemented because synchronous browser APIs (`navigator.sendBeacon`, `HTMLImageElement.prototype.src`, synchronous XHR) cannot pause network dispatch pending user confirmation without breaking host page execution. Documented under `Proposed` in `PROGRESS.md`.
+
+#### Security Decision Table
+
+| Condition | Action | Reason |
+| :--- | :--- | :--- |
+| `ShadowGate.disable()` active | `allow` (pass-through) | Emergency kill-switch disabled inspection and enforcement |
+| `mode === 'monitor'` & destination in `firstPartyOrigins` (no overriding specific rule) | `allow` | `first_party` |
+| `mode === 'monitor'` & third-party destination | `log_only` | `monitor_mode` (observes without modifying outbound bytes) |
+| `mode === 'enforce'` & destination in `firstPartyOrigins` (no overriding specific rule) | `allow` | `first_party: Permitted egress to configured first-party origin` |
+| `inspectable === 'no'` (or `'partial'` with zero explicit findings) | Policy `onUninspectable` (`block` / `allow` / `log_only`) | Uninspectable or truncated payload handled by destination's `onUninspectable` policy (never marked safe) |
+| Finding `confidence < minConfidence` | Configured `lowConfidenceAction` (`log_only` default) | Confidence below enforcement threshold (`minConfidence`); ambiguous match not enforced |
+| Finding `confidence >= minConfidence` & destination rule `perType[type]` set | `perType[type]` (`allow`, `redact`, `generalise`, `drop`, `block`, `log_only`) | Matched explicit destination rule `perType` override |
+| Finding `confidence >= minConfidence` & no `perType[type]` override | Rule `defaultAction` (or fallback `*` `defaultAction`) | Matched destination pattern (first match wins) or fallback policy |
+| Inspection throws unhandled exception | Policy `onError` (`fail-closed` -> `block`, `fail-open` -> `allow`) | `error_fail_closed` aborts transmission; `error_fail_open_warning` permits unmodified with warning event |
 
 ### 3.6 Ledger & Privacy Receipt (`src/ledger/`)
 

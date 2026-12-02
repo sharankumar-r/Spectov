@@ -4,6 +4,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || '
 
 export default defineConfig({
   testDir: './e2e',
+  workers: 1,
   timeout: 30000,
   expect: {
     timeout: 5000,
