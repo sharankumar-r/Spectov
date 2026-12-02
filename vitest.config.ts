@@ -5,6 +5,6 @@ export default defineConfig({
     globals: true,
     environment: 'happy-dom',
     include: ['**/*.{test,spec}.{ts,js}'],
-    exclude: ['**/node_modules/**', '**/dist/**', '**/e2e/**', '**/apps/carenow/**'],
+    exclude: ['**/node_modules/**', '**/dist/**', '**/e2e/**', '**/apps/carenow/src/**'],
   },
 });

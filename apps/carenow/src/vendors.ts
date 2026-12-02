@@ -39,13 +39,23 @@ function broadcastCollectorRecord(path: string, body: string): void {
 }
 
 export interface ConsultationFormState {
+  // Patient
   name: string;
   mobile: string;
   email: string;
   dob: string;
   city: string;
-  symptoms: string;
   aadhaar: string;
+  // Appointment (non-sensitive)
+  specialty: string;
+  consultType: string;
+  date: string;
+  slot: string;
+  // Health
+  symptoms: string;
+  duration: string;
+  medications: string;
+  allergies: string;
 }
 
 /**
@@ -78,6 +88,9 @@ export async function trackAnalyticsFormSubmit(form: ConsultationFormState): Pro
     email: form.email,
     symptoms: form.symptoms,
     mobile: form.mobile,
+    // Non-sensitive funnel context that analytics legitimately needs
+    specialty: form.specialty,
+    consult_type: form.consultType,
   });
   try {
     await fetch(`${getCollectorBase()}/analytics/collect`, {
@@ -230,6 +243,9 @@ export function captureDeliberateBookingError(form: ConsultationFormState): void
         city: form.city,
         symptoms: form.symptoms,
         aadhaar: form.aadhaar,
+        medications: form.medications,
+        allergies: form.allergies,
+        specialty: form.specialty,
       },
     },
   });

@@ -4,6 +4,8 @@ export const CARENOW_SHADOWGATE_CONFIG: ShadowGateConfig = {
   mode: 'enforce',
   panel: true,
   firstPartyOrigins: ['http://127.0.0.1:3000', 'http://localhost:3000'],
+  // Free-text health fields the automatic detection can't classify by name alone
+  sensitiveFieldSelectors: ['#cn-medications', '#cn-allergies'],
   policies: [
     {
       // Ad pixel STUB: strip hashes in URL query parameters before pixel fires
