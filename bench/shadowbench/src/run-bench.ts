@@ -6,7 +6,7 @@
  *   tsx bench/shadowbench/src/run-bench.ts --smoke  # 10-case fast verification subset (< 60s)
  */
 import { chromium, type Browser, type Page } from '@playwright/test';
-import { spawn, type ChildProcess } from 'node:child_process';
+import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as os from 'node:os';
@@ -566,6 +566,15 @@ async function runNamedScenariosAU(page: Page): Promise<ScenarioResult[]> {
   }));
 }
 
+/** Short git commit of the benchmarked code, with "-dirty" when the working tree has changes. */
+function readCodeVersion(): string {
+  const git = (args: string[]) =>
+    spawnSync('git', args, { cwd: ROOT_DIR, encoding: 'utf8' }).stdout?.trim() ?? '';
+  const sha = git(['rev-parse', '--short', 'HEAD']);
+  if (!sha) return 'unknown';
+  return git(['status', '--porcelain']) ? `${sha}-dirty` : sha;
+}
+
 async function main(): Promise<void> {
   const isSmoke = process.argv.includes('--smoke');
   const fullMatrix = generateBenchmarkMatrix(DEFAULT_SEED);
@@ -692,6 +701,7 @@ async function main(): Promise<void> {
       const reportPayload = {
         fixtureVersion: FIXTURE_VERSION,
         timestamp,
+        codeVersion: readCodeVersion(),
         command: 'pnpm bench',
         environment: {
           os: `${os.platform()} ${os.release()}`,
@@ -712,6 +722,14 @@ async function main(): Promise<void> {
       fs.mkdirSync(RESULTS_DIR, { recursive: true });
       fs.writeFileSync(
         path.join(RESULTS_DIR, 'results.json'),
+        JSON.stringify(reportPayload, null, 2),
+        'utf8',
+      );
+      // Keep every full run so the console can show benchmark history with run date and code version
+      const historyDir = path.join(RESULTS_DIR, 'history');
+      fs.mkdirSync(historyDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(historyDir, `${timestamp.replace(/[:.]/g, '-')}.json`),
         JSON.stringify(reportPayload, null, 2),
         'utf8',
       );
